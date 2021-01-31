@@ -1,29 +1,4 @@
-<?php
-// Inicia a sessão
-session_start();
-include('./src/functions/login/config.php');
-include('./src/functions/login/verifica_login.php');
-include('./src/components/Header-html.php');
-include('./src/functions/variavel-aviso.php');
-?>
-
-<div class="container-fluid pt-5">
-    <div class="container pt-5">
-        <div class="row">
-            <div class="col m-5 text-secondary align-baseline">
-                <h1 style="color: #00BFFF">
-                    <!--<i class="fas fa-angle-double-right fa-2x"></i>-->
-                    <i class="fa fa-cloud fa-1x" aria-hidden="true"></i>
-                    Nuvem
-                </h1>
-                <h4>A Nuvem.space ajuda sua empresa com aplicações que facilitam seu dia a dia de trabalho.
-                </h4>
-                <hr />
-                <p>Faça o cadastro da sua empresa gratuitamente e assine apenas as aplicações que você precisar.</p>
-                <a class="btn btn-success btn-lg btn-block" href="cadastro.html" role="button">Cadastrar Empresa</a>
-            </div>
-
-            <div class="col shadow p-3 m-5 bg-white rounded-lg">
+<div class="col shadow p-3 m-5 bg-white rounded-lg">
                 <form action="./src/profile.php" method="post">
 					<?php if (!empty($_SESSION['login_erro'])) :
 						echo "<div class='alert alert-danger'>" . $_SESSION['login_erro'] . "</div>";
@@ -64,13 +39,3 @@ include('./src/functions/variavel-aviso.php');
                             href="https://linkwhats.app/8a025b">Desenvolvedor</a></small>
                 </form>
             </div>
-        </div>
-        <div class="row text-center text-muted mb-0 mt-3">
-            <div class="col">
-                <p>Desenvolvido por RayanDiniz &copy;</p>
-            </div>
-        </div>
-    </div>
-</div>
-<?php
-include('./src/components/Footer-html.php'); ?>
