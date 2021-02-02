@@ -24,10 +24,10 @@ $_SESSION['login_erro'] = false;
  */
  
 // Variáveis da conexão
-$base_dados  = 'u267435245_db';
-$usuario_bd  = 'u267435245_Adb';
+$base_dados  = 'nuvemspacedb';
+$usuario_bd  = 'root';
 $senha_bd    = 'Lambchgoyw123';
-$host_db     = 'localhost';
+$host_db     = '35.247.193.208';
 $charset_db  = 'UTF8';
 /*$conexao_pdo = " ";*/
 
