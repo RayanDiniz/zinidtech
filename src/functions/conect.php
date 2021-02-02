@@ -24,7 +24,7 @@ $_SESSION['login_erro'] = false;
  */
  
 // Variáveis da conexão
-$base_dados  = 'nuvemspacedb';
+$base_dados  = 'nuvemspace';
 $usuario_bd  = 'root';
 $senha_bd    = 'Lambchgoyw123';
 $host_db     = '35.247.193.208';
