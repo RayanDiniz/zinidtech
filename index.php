@@ -32,8 +32,8 @@ $pdo_verifica->execute();
         <h4>A Nuvem.space ajuda sua empresa com aplicações que facilitam seu dia a dia de trabalho.
         </h4>
         <hr />
-        <p>Faça o cadastro da sua empresa gratuitamente e assine apenas as aplicações que você precisar.</p>
-        <a class="btn btn-success btn-lg btn-block" disable href="cadastro.html" role="button">Cadastrar Empresa</a>
+        <!--<p>Faça o cadastro da sua empresa gratuitamente e assine apenas as aplicações que você precisar.</p>
+        <a class="btn btn-success btn-lg btn-block" disable href="cadastro.html" role="button">Cadastrar Empresa</a>-->
       </div>
     </div>
     <div class="row">
