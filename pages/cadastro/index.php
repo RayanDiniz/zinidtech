@@ -2,7 +2,6 @@
 include('../../src/components/Header-html.php');
 include('../../src/functions/conect.php');
 include('../../src/functions/verifica_login.php');
-include('../../src/functions/redirect.php');
 	// Variavél para preencher o erro (se existir)
 	$erro = false;
 
