@@ -65,7 +65,7 @@ while ($fetch = $pdo_verifica->fetch()) {
     $descri = $fetch['descricao'];
     $img = $fetch['img'];
 ?>
-                        <li class="d-inline-block mb-4">
+                        <li class="d-inline-block m-4">
                         <div class="card" style="width: 16rem;">
                             <img class="card-img-top" style="height: 180px" src="<?php echo $img ?>" alt="<?php echo $title ?>">
                             <div class="card-body">
