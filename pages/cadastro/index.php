@@ -3,7 +3,6 @@ include('../src/components/Header-html.php');
 include('../src/functions/conect.php');
 include('../login/verifica_login.php');
 include('../src/functions/redirect.php');
-if ($_SESSION['master'] === 'adm') {
 	// Variavél para preencher o erro (se existir)
 	$erro = false;
 
@@ -127,13 +126,6 @@ if ($_SESSION['master'] === 'adm') {
 			}
 			?>
 		</table>
-
-		<?php
-		} else {
-			echo 'Você não tem acesso a essa pagina!';
-			header("Refresh: 2;url= ../../");
-		}
-		?>
 	</div>
 	<!-- Optional JavaScript -->
 	<!-- jQuery first, then Popper.js, then Bootstrap JS -->
