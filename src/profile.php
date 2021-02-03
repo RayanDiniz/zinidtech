@@ -2,6 +2,8 @@
 include('./functions/conect.php');
 include('./functions/verifica_login.php');
 include('./functions/redirect.php');
+$empresauser = $_SESSION['nome_usuario'];
+$titulo_head = "Bem vindo a Nuvem ". $empresauser;
 include('./components/Header-html.php');
 include('./functions/variavel_aviso.php');
 ?>
@@ -18,7 +20,7 @@ include('./functions/variavel_aviso.php');
         <ul class="navbar-nav mr-auto mt-2 mt-lg-0">
 
         </ul>
-        <a class="navbar-nav btn btn-primary" href="functions/login/sair.php" role="button">
+        <a class="navbar-nav btn btn-primary" href="./functions/sair.php" role="button">
             <i class="fas fa-sign-out-alt"> Sair</i>
         </a>
     </div>

@@ -1,4 +1,5 @@
 <?php
+$titulo_head = "Cadastro";
 include('../../src/components/Header-html.php');
 include('../../src/functions/conect.php');
 include('../../src/functions/verifica_login.php');
@@ -56,31 +57,39 @@ include('../../src/functions/verifica_login.php');
 		}
 	}
 ?>
-	<div class="container">
-		<h3>Cadastre sua Empresa</h3>
+	<div class="container"> 
+	<h1 style="color: #00BFFF">
+        <i class="fa fa-cloud fa-1x" aria-hidden="true"></i>
+        Nuvem
+      </h1>
+      <h4>A Nuvem.space ajuda sua empresa com aplicações que facilitam seu dia a dia de trabalho.
+      </h4>
+      <hr />
+		<h3>Cadastre sua Empresa Agora</h3>
 
-		<p>Para editar, apenas digite o nome de usuário que deseja editar e altere os outros campos.</p>
-		<p><a href="../../" >Clique aqui</a> para ir a tela de login e testar o novo usuário.</p>
+		<p><a href="../../" >Clique aqui</a> para ir a tela de login e explorar a plataforma.</p>
 
 		<form action="" method="post">
+			<label>Nome da Sua Empresa: </label>
+			<small id="helpId" class="text-muted">Ex.: Restaurante da Tia ME</small>
+			<div class="input-group mb-3">
+				<span class="input-group-text" id="inputGroup-sizing-default"><i class="fas fa-building"></i></span>
+				<input type="text" class="form-control" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="Nome da Empresa Completo" name="form_nome" required>
+			</div>
+
 			<div class="form-row form-group">
 				<div class="col">
-					<label>Usuário</label>
+					<label>Usuário da Empresa: </label>
+					<small id="helpId" class="text-muted">Ex.: restaurantedatia</small>
 					<div class="input-group flex-nowrap">
 						<span class="input-group-text" id="addon-wrapping">@</span>
 						<input type="text" class="form-control" placeholder="Usuário" name="form_usuario" required>
 					</div>
 				</div>
 				<div class="col-7">
-					<label>Senha do Usuário</label>
+					<label>Senha</label>
 					<input type="password" class="form-control" placeholder="Senha" name="form_senha" required>
 				</div>
-			</div>
-
-			<label>Nome Completo do Usuário</label>
-			<div class="input-group mb-3">
-				<span class="input-group-text" id="inputGroup-sizing-default"><i class="fas fa-user"></i></span>
-				<input type="text" class="form-control" aria-label="Sizing example input" aria-describedby="inputGroup-sizing-default" placeholder="Nome" name="form_nome" required>
 			</div>
 	
 			<?php if (!empty($erro)) : ?>

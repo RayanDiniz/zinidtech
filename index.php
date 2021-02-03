@@ -1,6 +1,29 @@
 <?php
-session_start();
-include("./src/functions/conect.php");
+session_start();// Variáveis da conexão
+$base_dados  = 'nuvemspace';
+$usuario_bd  = 'root';
+$senha_bd    = 'Lambchgoyw123';
+$host_db     = '35.247.193.208';
+$charset_db  = 'UTF8';
+/*$conexao_pdo = " ";*/
+
+// Concatenação das variáveis para detalhes da classe PDO
+$detalhes_pdo  = 'mysql:host=' . $host_db . ';';
+$detalhes_pdo .= 'dbname='. $base_dados . ';';
+$detalhes_pdo .= 'charset=' . $charset_db . ';';
+
+// Tenta conectar
+try {
+    // Cria a conexão PDO com a base de dados
+    $conexao_pdo = new PDO($detalhes_pdo, $usuario_bd, $senha_bd);
+} catch (PDOException $e) {
+    // Se der algo errado, mostra o erro PDO
+    print "Erro: " . $e->getMessage() . "<br/>";
+   
+    // Mata o script
+    die();
+}
+
 include('./src/functions/verifica_login.php');
 
 $titulo_head = 'Bem-vindo ao Nuvem.Space - O lugar certo para sua empresa.';
@@ -35,20 +58,19 @@ $pdo_verifica->execute();
           <div class="input-group-prepend">
             <span class="input-group-text"><i class="fa fa-user" aria-hidden="true"></i></span>
           </div>
-          <input type="text" name="usuario" id="" class="form-control" placeholder="Nome do Usuário"
+          <input type="text" name="usuario" id="" class="form-control" placeholder="Usuário da Empresa"
             aria-describedby="helpId" required />
         </div>
         <div class=" input-group input-group-lg mt-3">
           <div class="input-group-prepend">
             <span class="input-group-text"><i class="fa fa-key" aria-hidden="true"></i></span>
           </div>
-          <input type="password" name="senha" id="" class="form-control" placeholder="Senha do Usuário"
+          <input type="password" name="senha" id="" class="form-control" placeholder="Senha"
             aria-describedby="helpId" required />
         </div>
         <button type="sumit" class="btn btn-primary btn-lg btn-block mt-3">Entrar</button>
         <hr />
-        <small id="helpId" class="text-muted">Caso tenha esquecido sua senha entre em contato com o Administrativo ou
-          com o <a href="https://linkwhats.app/8a025b">Desenvolvedor</a></small>
+        <small id="helpId" class="text-muted">Caso tenha esquecido sua senha entre em contato com o <a href="https://linkwhats.app/8a025b">Desenvolvedor</a></small>
       </form>
     </div>
   </div>
