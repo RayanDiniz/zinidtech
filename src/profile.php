@@ -50,7 +50,7 @@ include('./functions/variavel_aviso.php');
         </div>
 
         <div class="col-12">
-            <h4 class="text-secondary">Assine agora planos completos:</h4>
+            <h4 class="text-secondary">Assine agora nossos planos:</h4>
             <div class="row text-center m-1">
                 <div class="col m-2">
 <?php
