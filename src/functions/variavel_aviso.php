@@ -20,7 +20,7 @@ $pdo_verifica->execute();
 */
     $AVISO = '
         <div class="alert alert-info" role="alert">
-            <strong>AVISO!!</strong> Se o serviço estiver bloqueado, escolha uma assinatura.
+            <strong>AVISO!!</strong> Você não pussui nenhum serviço contratado, escolha uma assinatura.
         </div>
     ';
 
