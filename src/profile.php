@@ -1,5 +1,5 @@
 ﻿<?php
-include('./functions/config.php');
+include('./functions/conect.php');
 include('./functions/verifica_login.php');
 include('./functions/redirect.php');
 include('./components/Header-html.php');
