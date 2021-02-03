@@ -3,7 +3,7 @@ echo '
 <div class="col shadow p-3 m-5 bg-white rounded-lg">
     <form action="./src/profile.php" method="post">';
          if (!empty($_SESSION['login_erro'])) :
-            echo "<div class='alert alert-danger'>" . $_SESSION['login_erro'] . "</div>";
+echo '<div class="alert alert-danger">' . $_SESSION["login_erro"] . '</div>';
             $_SESSION['login_erro'] = '';
         endif; 
 echo '
@@ -41,4 +41,5 @@ echo '
         <small id="helpId" class="text-muted">Caso tenha esquecido sua senha entre em contato com o Administrativo ou
             com o <a href="https://linkwhats.app/8a025b">Desenvolvedor</a></small>
     </form>
-</div>'; ?>
+</div>';
+?>
