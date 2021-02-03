@@ -3,13 +3,13 @@ session_start();
 include("./src/functions/conect.php");
 include('./src/functions/verifica_login.php');
 
-$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
-$pdo_verifica->execute();
-
 $titulo_head = 'Bem-vindo ao Nuvem.Space - O lugar certo para sua empresa.';
 
 include('./src/components/Header-html.php');
 include('./src/functions/variavel_aviso.php');
+
+$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
+$pdo_verifica->execute();
 ?>
 <div class="container-fluide p-5">
   <div class="row">
