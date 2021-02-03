@@ -1,10 +1,12 @@
-
+<?php
+echo '
 <div class="col shadow p-3 m-5 bg-white rounded-lg">
-    <form action="./src/profile.php" method="post">
-        <?php if (!empty($_SESSION['login_erro'])) :
+    <form action="./src/profile.php" method="post">';
+         if (!empty($_SESSION['login_erro'])) :
             echo "<div class='alert alert-danger'>" . $_SESSION['login_erro'] . "</div>";
             $_SESSION['login_erro'] = '';
-        endif; ?>
+        endif; 
+echo '
     <!--<div class=" input-group input-group-lg">
             <div class="input-group-prepend">
                 <span class="input-group-text"><i class="fa fa-building" aria-hidden="true"></i></span>
@@ -39,4 +41,4 @@
         <small id="helpId" class="text-muted">Caso tenha esquecido sua senha entre em contato com o Administrativo ou
             com o <a href="https://linkwhats.app/8a025b">Desenvolvedor</a></small>
     </form>
-</div>
+</div>'; ?>
