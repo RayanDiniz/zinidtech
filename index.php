@@ -4,7 +4,7 @@ include("src/functions/conect.php");
 
 $pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
 $pdo_verifica->execute();
-
+$titulo_head = 'Bem-vindo ao Nuvem.Space - O lugar certo para sua empresa.';
 include('./src/components/Header-html.php');
 ?>
   <div class="container-fluide p-5">
