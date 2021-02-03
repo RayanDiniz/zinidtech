@@ -42,7 +42,7 @@ VARIAVÉS
         */
         ?>
         <ul class="d-inline">
-          <li class="d-inline-block m-4">
+          <li class="d-inline-block">
 
             <div class="card" style="width: 18rem;">
               <img class="card-img-top" style="height: 180px" src="<?php echo $img ?>" alt="<?php echo $title ?>">
