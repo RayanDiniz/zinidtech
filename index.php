@@ -1,5 +1,6 @@
 <?php 
-include("src/functions/conect.php");
+include("./src/functions/conect.php");
+include('./src/functions/verifica_login.php');
 
 $pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
 $pdo_verifica->execute();
@@ -7,6 +8,7 @@ $pdo_verifica->execute();
 $titulo_head = 'Bem-vindo ao Nuvem.Space - O lugar certo para sua empresa.';
 
 include('./src/components/Header-html.php');
+include('./src/functions/variavel_aviso.php');
 ?>
   <div class="container-fluide p-5">
     <div class="row">
@@ -19,8 +21,8 @@ include('./src/components/Header-html.php');
         <h4>A Nuvem.space ajuda sua empresa com aplicações que facilitam seu dia a dia de trabalho.
         </h4>
         <hr />
-        <!--<p>Faça o cadastro da sua empresa gratuitamente e assine apenas as aplicações que você precisar.</p>
-        <a class="btn btn-success btn-lg btn-block" disable href="cadastro.html" role="button">Cadastrar Empresa</a>-->
+        <p>Faça o cadastro da sua empresa gratuitamente e assine apenas as aplicações que você precisar.</p>
+        <a class="btn btn-success btn-lg btn-block" disable href="./pages/cadastro/" role="button">Cadastrar Empresa</a>
       </div>
     </div>
 

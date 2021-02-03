@@ -1,7 +1,5 @@
 <?php
-include('./login/config.php');
-
-$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM pagamentos WHERE status = 0 AND boleto != "null"');
+/*$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM pagamentos WHERE status = 0 AND boleto != "null"');
 $pdo_verifica->execute();
 
     while ($fetch = $pdo_verifica->fetch()) {
@@ -19,7 +17,7 @@ $pdo_verifica->execute();
             $avisoPagamentoLogin =  '<div class="alert alert-danger" role="alert"><strong>Pagamento Pendente!</strong> Seu boleto venceu '.$data2.', entre em contato com o desenvolvedor para desbloquear o sistema.</div>';
         }
     };
-
+*/
     $AVISO = '
         <div class="alert alert-info" role="alert">
             <strong>AVISO!!</strong> Se o serviço estiver bloqueado, escolha uma assinatura.
