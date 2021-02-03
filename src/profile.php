@@ -54,13 +54,15 @@ include('./functions/variavel_aviso.php');
             <div class="row text-center m-1">
                 <div class="col m-2">
 <?php
+$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
+$pdo_verifica->execute();
 while ($fetch = $pdo_verifica->fetch()) {
-				$id_app = $fetch['id'];
-        $title = $fetch['titulo'];
-        $link = $fetch['link'];
-        $preco = $fetch['preco'];
-        $descri = $fetch['descricao'];
-        $img = $fetch['img'];
+    $id_app = $fetch['id'];
+    $title = $fetch['titulo'];
+    $link = $fetch['link'];
+    $preco = $fetch['preco'];
+    $descri = $fetch['descricao'];
+    $img = $fetch['img'];
 ?>
                     <ul class="d-inline">
                         <li class="d-inline-block mb-4">
