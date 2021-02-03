@@ -1,9 +1,9 @@
 ﻿<?php
-include('./functions/login/config.php');
-include('./functions/login/verifica_login.php');
-include('./functions/login/redirect.php');
+include('./functions/config.php');
+include('./functions/verifica_login.php');
+include('./functions/redirect.php');
 include('./components/Header-html.php');
-include('./functions/variavel-aviso.php');
+include('./functions/variavel_aviso.php');
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary">
     <a class="navbar-brand" href="profile.php">
