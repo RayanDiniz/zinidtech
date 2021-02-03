@@ -53,6 +53,7 @@ include('./functions/variavel_aviso.php');
             <h4 class="text-secondary">Assine agora nossos planos:</h4>
             <div class="row text-center m-1">
                 <div class="col m-2">
+                    <ul class="d-inline">
 <?php
 $pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
 $pdo_verifica->execute();
@@ -64,7 +65,6 @@ while ($fetch = $pdo_verifica->fetch()) {
     $descri = $fetch['descricao'];
     $img = $fetch['img'];
 ?>
-                    <ul class="d-inline">
                         <li class="d-inline-block mb-4">
                         <div class="card" style="width: 16rem;">
                             <img class="card-img-top" style="height: 180px" src="<?php echo $img ?>" alt="<?php echo $title ?>">
@@ -77,10 +77,10 @@ while ($fetch = $pdo_verifica->fetch()) {
                             </div>
                         </div>
                         </li>
-                    </ul>
 <?php
 }
 ?>
+                    </ul>
                 </div>
             </div>
           <hr />

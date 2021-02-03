@@ -53,8 +53,9 @@ $pdo_verifica->execute();
     </div>
   </div>
 
-  <div class="row">
+  <div class="row text-center">
     <div class="col">
+      <ul class="d-inline">
       <?php
 while ($fetch = $pdo_verifica->fetch()) {
 				$id_app = $fetch['id'];
@@ -64,7 +65,6 @@ while ($fetch = $pdo_verifica->fetch()) {
         $descri = $fetch['descricao'];
         $img = $fetch['img'];
       ?>
-      <ul class="d-inline">
         <li class="d-inline-block mb-4">
 
           <div class="card" style="width: 16rem;">
@@ -78,11 +78,10 @@ while ($fetch = $pdo_verifica->fetch()) {
             </div>
           </div>
         </li>
-      </ul>
-      <?php
+<?php
 }
 ?>
-
+      </ul>
     </div>
   </div>
   <div class="row text-center text-muted mb-0 mt-3">
