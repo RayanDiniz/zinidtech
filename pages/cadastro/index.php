@@ -57,10 +57,10 @@ include('../../src/functions/verifica_login.php');
 	}
 ?>
 	<div class="container">
-		<h3>Usuários do Sistema</h3>
+		<h3>Cadastre sua Empresa</h3>
 
 		<p>Para editar, apenas digite o nome de usuário que deseja editar e altere os outros campos.</p>
-		<p><a href="../login.php" target="/">Clique aqui</a> para ir a tela de login e testar o novo usuário em nova aba.</p>
+		<p><a href="../../" >Clique aqui</a> para ir a tela de login e testar o novo usuário.</p>
 
 		<form action="" method="post">
 			<div class="form-row form-group">
@@ -93,43 +93,5 @@ include('../../src/functions/verifica_login.php');
 				<button type="submit" class="btn btn-primary">Cadastrar</button>
 			</div>
 		</form>
-		<br/>
-		<?php
-		// Mostra os usuários
-		$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM usuarios ORDER BY id DESC');
-		$pdo_verifica->execute();
-		?>
-
-		<table border="1" cellpadding="5">
-			<tr>
-				<th>ID</th>
-				<th>Nome</th>
-				<th>Usuário</th>
-				<th>Senha Criptografada</th>
-				<th>Ação</th>
-			</tr>
-			<?php
-			while ($fetch = $pdo_verifica->fetch()) {
-				$id_user = $fetch['id'];
-				$master = $fetch['master'];
-				
-				echo '<tr>';
-				echo '<td>' . $id_user . '</td>';
-				echo '<td>' . $fetch['nome'] . '</td>';
-				echo '<td>' . $fetch['usuario'] . '</td>';
-				echo '<td>' . $fetch['senha'] . '</td>';
-				if($master != 'adm'){ 	
-				echo '<td> <a style="color:red;" href="?del=' . $fetch['id'] . '">Apagar</a> </td>';	
-				}else{echo '<td>Não Apagar Adm</td>';};
-				echo '</tr>';
-			}
-			?>
-		</table>
 	</div>
-	<!-- Optional JavaScript -->
-	<!-- jQuery first, then Popper.js, then Bootstrap JS -->
-	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-	<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM" crossorigin="anonymous"></script>
-  </body>
-</html>
+<?php include('../../src/components/Footer-html.php'); ?>
