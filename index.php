@@ -1,4 +1,5 @@
-<?php 
+<?php
+session_start();
 include("./src/functions/conect.php");
 include('./src/functions/verifica_login.php');
 

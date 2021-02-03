@@ -1,8 +1,8 @@
 <?php
-include('../components/Header-html.php');
-include('../login/config.php');
+include('../src/components/Header-html.php');
+include('../src/functions/conect.php');
 include('../login/verifica_login.php');
-include('../login/redirect.php');
+include('../src/functions/redirect.php');
 if ($_SESSION['master'] === 'adm') {
 	// Variavél para preencher o erro (se existir)
 	$erro = false;
