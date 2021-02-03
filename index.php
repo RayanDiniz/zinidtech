@@ -43,9 +43,9 @@ VARIAVÉS
         */
         ?>
         <ul class="d-inline">
-          <li class="d-inline-block">
+          <li class="d-inline-block mb-2">
 
-            <div class="card" style="width: 18rem;">
+            <div class="card" style="width: 17rem;">
               <img class="card-img-top" style="height: 180px" src="<?php echo $img ?>" alt="<?php echo $title ?>">
               <div class="card-body">
                 <h5 class="card-title"><?php echo $title ?></h5>
