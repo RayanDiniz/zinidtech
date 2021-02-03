@@ -4,7 +4,7 @@ echo '
 <!doctype html>
 <html lang="pt-bt">
 <head>
-<title><?php echo $titulo_head ?></title>
+<title>$titulo_head</title>
 <!-- Required meta tags -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
