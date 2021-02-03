@@ -25,9 +25,9 @@ include('./src/functions/variavel_aviso.php');
         <p>Faça o cadastro da sua empresa gratuitamente e assine apenas as aplicações que você precisar.</p>
         <a class="btn btn-success btn-lg btn-block" disable href="./pages/cadastro/" role="button">Cadastrar Empresa</a>
       </div>
-    </div>
-
+      
 <?php include('./src/components/Login-html.php'); ?>
+    </div>
 
     <div class="row">
       <div class="col">
