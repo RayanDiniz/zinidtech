@@ -24,7 +24,7 @@ include('./src/components/Header-html.php');
       </div>
     </div>
 
-<?php include('.src/components/Login-html.php'); ?>
+<?php include('./src/components/Login-html.php'); ?>
 
     <div class="row">
       <div class="col">
