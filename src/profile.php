@@ -4,7 +4,7 @@ include('./functions/verifica_login.php');
 include('./functions/redirect.php');
 $empresauser = $_SESSION['nome_usuario'];
 $titulo_head = "Bem vindo a Nuvem ". $empresauser;
-include('./components/Header-html.php');
+include('./components/Header.php');
 include('./functions/variavel_aviso.php');
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-primary">
@@ -45,52 +45,19 @@ include('./functions/variavel_aviso.php');
             <hr />
         </div>
 
-        <div class="col-12">
-            <h4 class="text-secondary">Aplicativos Contratados:</h4>
+        <div class="col">
+            <h4 class="text-secondary">Srviços Contratados:</h4>
             <?php echo $AVISO ?>
             <hr />
         </div>
-
-        <div class="col-12">
-            <h4 class="text-secondary">Assine agora nossos planos:</h4>
-            <div class="row text-center m-1">
-                <div class="col m-2">
-                    <ul class="d-inline">
-<?php
-$pdo_verifica = $conexao_pdo->prepare('SELECT * FROM apps ORDER BY id DESC');
-$pdo_verifica->execute();
-while ($fetch = $pdo_verifica->fetch()) {
-    $id_app = $fetch['id'];
-    $title = $fetch['titulo'];
-    $link = $fetch['link'];
-    $preco = $fetch['preco'];
-    $descri = $fetch['descricao'];
-    $img = $fetch['img'];
-?>
-                        <li class="d-inline-block m-2">
-                        <div class="card" style="width: 16rem;">
-                            <img class="card-img-top" style="height: 180px" src="<?php echo $img ?>" alt="<?php echo $title ?>">
-                            <div class="card-body">
-                            <h5 class="card-title"><?php echo $title ?></h5>
-                            <p class="card-text"><?php echo $descri ?></p>
-
-                            <p class="text-success">R$ <?php echo $preco ?> / mês</p>
-                            <a href="<?php echo $link ?>" class="btn btn-primary">Assine Já!</a>
-                            </div>
-                        </div>
-                        </li>
-<?php
-}
-?>
-                    </ul>
-                </div>
-            </div>
-          <hr />
-        </div>
-
-        <div class="col-12 text-center text-muted mb-0 mt-3">
-            <p>Desenvolvido por RayanDiniz &copy;</p>
-        </div>   
     </div>
-</div>   
-<?php include('./components/Footer-html.php'); ?>
+
+<h4 class="text-secondary">Assine agora nossos Serviços:</h4>
+
+<?php include('./components/Produtos.php'); ?>
+
+<?php include('./components/Footer.php'); ?>
+
+</div>
+
+<?php include('./components/Footer-js.php'); ?>
