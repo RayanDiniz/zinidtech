@@ -1,4 +1,4 @@
-<?php $titulo_head = 'Bem-vindo ao Nuvem.Space - O lugar certo para sua empresa.';
+<?php $titulo_head = 'Bem vindo ao Nuvem.Space - O lugar certo para sua empresa.';
 include('./src/components/Header.php');
 
 include('./src/functions/conect.php');
