@@ -5,6 +5,11 @@
 
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
 <meta charset="utf-8">
+
+<meta name="description" content="A Nuvem.space ajuda sua empresa com aplicações que facilitam seu dia a dia de trabalho.">
+<meta name="keywords" content="ecomerce, e-comerce, loja, virtual, vendas, online, compuração, nuvem, espaço, space, aplicação">
+<meta name="author" content="Rayan Diniz">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
 <link rel="shortcut icon" href="http://nuvem.space/src/img/favicon.ico" type="image/x-icon">
