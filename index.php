@@ -42,9 +42,6 @@ include('./src/components/Modal.php'); ?>
 </div>
 
 
-<?php include('./src/components/Produtos.php'); ?>
-
-
 <?php include('./src/components/Footer.php'); ?>
 
 </div>
