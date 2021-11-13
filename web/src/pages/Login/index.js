@@ -13,18 +13,18 @@ function Login() {
   const history = useHistory();
 
   async function handleLogin(e) {
-      e.preventDefault();
-      
-      try {
-          const response = await api.post('sessions', { email });
+    e.preventDefault();
+    
+    try {
+      const response = await api.post('sessions', { email });
 
-          localStorage.setItem('userEmail', email);
-          localStorage.setItem('userName', response.data.name);
+      localStorage.setItem('userEmail', email);
+      localStorage.setItem('userName', response.data.name);
 
-          history.push('/profile');
-      } catch (err) {
-          alert('Falha no login, tente novamente');
-      }
+      history.push('/profile');
+    } catch (err) {
+      alert('Falha no login, tente novamente');
+    }
   }
 
   return (
@@ -34,8 +34,8 @@ function Login() {
         <Col className="linklogin">
           <Link to="/" className="btnLink">
             <FaArrowLeft />
-        voltar
-      </Link>
+            voltar
+          </Link>
         </Col>
       </Row>
 
