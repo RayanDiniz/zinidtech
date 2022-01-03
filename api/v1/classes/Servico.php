@@ -1,7 +1,7 @@
 <?php
 class Servico {
     public function mostrar() {
-        $con = new PDO('mysql: host=localhost; dbname=zinid', 'root', '');
+        $con = new PDO('mysql: host=localhost; dbname=zinid', 'rdiniz', '123');
 
         $sql = "SELECT * FROM servicos ORDER BY id ASC";
         $sql = $con->prepare($sql);
