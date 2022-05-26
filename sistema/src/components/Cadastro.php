@@ -1,4 +1,4 @@
-<form action="../functions/usuario_config.php" method="post">
+<form action="./src/functions/usuario_config.php" method="post">
 
 <label>Empresa: </label>
 <small id="helpId" class="text-muted">Ex.: Restaurante da Tia ME</small>

@@ -1,9 +1,9 @@
 {
-  "name": "zinid",
+  "name": "front",
   "version": "1.0.0",
-  "main": "index.js",
-  "author": "Rayan diniz",
-  "homepage": "./",
+  "author": "Rayan Diniz",
+  "homepage": "https://zinidtech.com.br",
+  "private": true,
   "license": "MIT",
   "dependencies": {
     "axios": "^0.24.0",

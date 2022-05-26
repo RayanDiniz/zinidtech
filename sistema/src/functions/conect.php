@@ -24,10 +24,10 @@ $_SESSION['login_erro'] = false;
  */
  
 // Variáveis da conexão
-$base_dados  = 'nuvemspace';
+$base_dados  = 'zinidtech';
 $usuario_bd  = 'root';
-$senha_bd    = 'Lambchgoyw123';
-$host_db     = '35.247.193.208';
+$senha_bd    = '';
+$host_db     = 'localhost';
 $charset_db  = 'UTF8';
 /*$conexao_pdo = " ";*/
 
