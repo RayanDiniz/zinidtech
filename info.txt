@@ -1,10 +1,20 @@
-cPainel: &s0f@#VN@Wmw
+Portal: {
+  rayancassiokiol@gmail.com
+  &s0f@#VN@Wmw
+}
+
+cPainel: {
+  zinidt92
+  padrao
+}
 
 )nFjvH^k!Yf&
 
 FTP: TyTB8-o48zcW
 
-MySQL: JM_rP#xfeC{g
+MySQL: 
+zinidt92_zinid
+JM_rP#xfeC{g
 
 
 email: https://titan.hostgator.com.br/login/

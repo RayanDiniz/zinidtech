@@ -1,135 +1,154 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
-
-body {
+.App {
+  background-color: rgb(255, 247, 247);
   margin: 0;
-  padding: 0;
-  background-color: rgb(255, 255, 255);
-  color: rgb(0, 0, 0);
-  font-family: Roboto, Verdana, Geneva, Tahoma, sans-serif;
 }
+/*CONFIG LINK, BTN, IMG, ROW, COL */
+  .App-link {
+    color: black;
+  }
+  .App-link:hover {
+    color: #474747;
+  }
+  /*BOTOES ESTILOS*/
+  .btn {
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 14px;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-size: x-small;
+  }
+  .btn-primary {
+    background-color: #e44f4f;
+    color: rgb(255, 255, 255);
+  } .btn-primary:hover {
+    background-color: #f97272;
+    color: #2b2d2d;
+    transform: scale(1.08);
+  }
+  /*----*/
+  /*IMAGENS TAMNHO*/
+  .imgLogo {
+    width: 20vh;
+  }
+  .imgFooter {
+    margin-bottom: -10px;
+    width: 15vh;
+  }
+  .imgCircle {
+    position: relative;
+    margin: 10vh;
+    display: inline-block;
+    border-radius: 50%;
+    overflow: hidden;
+    width: 80%;
+    height: 80%;
+    box-shadow: 10px 10px 10px 2px rgba(37, 37, 37, 0.287);
+    z-index: 100;
+  }
+  .imgCircle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .img50 {
+    width: 100%;
+  }
+  /*ROW AND COL*/
 
-.container {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  left: 0;
-}
-
-.formCenter {
+  .container {
+    padding: 20px;
+  }
+  .row {
+    display: flex;
+  }
+  .col {
+    width: 100%;
+  }
+  .col50 {
+    width: 50%;
+    padding: 10px;
+  }
+  .col25 {
+    width: 25%;
+    padding: 10px;
+  }
+/*--------*/
+.App-header {
+  padding: 10px;
+  padding-inline: 60px;
+  border-bottom: #2b2d2d 1px solid;
+  min-height: 10vh;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  font-size: calc(3px + 2vmin);
+  color: rgb(51, 51, 51);
+}
+  .menuList {
+    width: auto;
+    display: inline-flex;
+    justify-content: space-between;
+    list-style-type: none;
+  }
+  .menuList li a{
+    margin-left: 10px;
+    text-decoration: none;
+    font-weight: bold;
+  }
+.App-Container-home {
+  color: #2b2d2d;
+  height: 100vh;
+  padding-inline: 60px;
+  border-bottom: #2b2d2d 1px solid;
+  display: flex;
+}
+  .textContainer {
+    height: 90%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+
+  }
+.App-Service-list {
+  padding: 20px;
+  text-decoration: none;
+}
+.App-Service-list ul {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  list-style-type: none;
   justify-content: center;
 }
-
-.form {
-  margin: 10px;
-  margin-top: 35px;
-  padding: 20px;
-  border-style: solid;
-  border-radius: 2em;
-  border-color: #ff4848;
-  text-align: center;
+.App-Service-list li {
+  margin: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
-
-input,
-textarea {
-  width: 245px;
-  margin: 5px;
-  padding: 4px 10px 4px 10px;
-  border-style: solid;
-  border-radius: 1em;
-  border-color: #ff4848;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-textarea {
+.App-Service-list span {
+  border: #2b2d2d 1px solid;
+  border-radius: 50%;
+  width: 150px;
   height: 150px;
+  margin-bottom: 10px;
 }
 
-.btnLink {
-  font-size: x-large;
-  font-weight: bold;
-  color: #ff4848;
-  text-decoration: none;
-}
-
-.btnLink:hover {
-  text-decoration: none;
-  color: rgb(14, 13, 13);
-}
-
-.btnLink:active {
-  font-size: larger;
-}
-
-.btnLink svg {
-  margin: 2px;
-}
-
-/* ©RayanDiniz */
-.rdiniz {
-  text-align: center;
-  font-family: Roboto;
-  font-style: normal;
-  font-weight: bold;
-  font-size: 14px;
-  line-height: 28px;
-
-  color: #585858;
-}
-
-/*COMPONENTES*/
-
-.logo {
-  text-decoration: none;
-  font-size: xx-large;
-  color: #000;
-}
-
-.logo:hover {
-  color: #ff4848;
-  text-decoration: none;
-}
-
-/*.modes {
-    margin-bottom: 1rem;
+@media (max-width: 426px) {
+  .App-Container-home {
+    flex-direction: column;
+    height: 135vh;
   }
-  
-  .button-container {
-    margin-bottom: 0.5rem;
+  .row {
+    flex-direction: column;
   }
-  
-  .fade-enter .btn {
-    opacity: 0;
-    transform: translateX(-100%);
+  .App-Service-list ul {
+    flex-direction: column;    
   }
-  .fade-enter-active .btn {
-    opacity: 1;
-    transform: translateX(0%);
+  .col50, .col25 {
+    padding-inline-start: 1rem;
+    width: 90%;
   }
-  .fade-exit .btn {
-    opacity: 1;
-    transform: translateX(0%);
-  }
-  .fade-exit-active .btn {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-  .fade-enter-active .btn,
-  .fade-exit-active .btn {
-    transition: opacity 500ms, transform 500ms;
-  }
-/*
-.btn {
-    background-color: #ff4848;
-    color: #fff;
-    border: none;
-    padding: 0.2em 1em 0.2em 1em;
-    border-radius: 20px;
-    text-decoration: none;
-    font-size: 25px;
-}.icon {
-    margin-bottom: -4.5px;
-}*/
+}
