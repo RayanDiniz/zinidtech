@@ -1,8 +1,8 @@
 <?php 
     const host = 'localhost';
     const dbname = 'zinidtech';
-    const user = 'root';
-    const senha = '';
+    const user = 'zinidadmin';
+    const senha = '2106';
 
     try {
         $pdo = new PDO('mysql:host='.host.';dbname='.dbname.'', user, senha, [PDO::MYSQL_ATTR_INIT_COMMAND =>  "SET NAMES 'UTF8'"]);
