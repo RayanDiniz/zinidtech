@@ -9,7 +9,7 @@ if (isset($_SESSION['login'])) {
     }
     include("./src/components/Header.php");
     $url = explode('/', $_GET['url']);
-    require_once 'src/pages/' . $url[0] . '.php';
+    require_once './src/pages/' . $url[0] . '.php';
     include("./src/components/FooterLogin.php");
   } else {
     header('Location: ./home');
@@ -18,7 +18,7 @@ if (isset($_SESSION['login'])) {
   include("./src/components/Header.php");
   if ($_GET) {
     $url = explode('/', $_GET['url']);
-    require_once 'src/pages/' . $url[0] . '.php';
+    require_once './src/pages/' . $url[0] . '.php';
     include("./src/components/FooterLogoff.php");
   } else {
     include("./backend/login.php");
