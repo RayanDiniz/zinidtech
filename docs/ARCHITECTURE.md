@@ -1,0 +1,77 @@
+# Arquitetura do ecossistema ZinidTech
+
+## 1. Visão geral
+
+Três aplicações independentes (execução e implantação separadas) que compartilham um único backend:
+
+```
+ zinidtech.com.br          cursos.zinidtech.com.br
+ (corporate-web)           (academy-web)
+        \                        /
+         \  HTTPS / JSON        /
+          v                    v
+        api.zinidtech.com.br  (backend)
+                |
+          PostgreSQL (Prisma)
+                |
+   gateways de pagamento · SMTP · armazenamento de arquivos/vídeo
+```
+
+- **corporate-web**: site institucional (serviços, sobre, contato, SEO).
+- **academy-web**: site público da Academy, área do aluno e painel administrativo.
+- **backend**: API REST versionada (`/api/v1`), única fonte de verdade para regras de negócio.
+
+Regra central: toda decisão sensível (liberação de acesso, correção de provas, emissão de certificados, validação de webhooks) acontece **somente no backend**.
+
+## 2. Estratégia de marcas
+
+- **ZinidTech** (marca principal): empresa de tecnologia abrangente (sistemas, APIs, consultoria, infraestrutura, redes, telecom, segurança, suporte, soluções empresariais e capacitação). Não é apresentada apenas como escola.
+- **ZinidTech Academy** (submarca educacional): unidade de capacitação profissional em tecnologia. Identidade própria que preserva o símbolo e as cores da marca principal. Slogan sugerido: "Aprenda tecnologia. Desenvolva seu futuro."
+- **Futuras submarcas:** o modelo de dados e o frontend não devem assumir que existem só duas marcas. Configurações de marca (nome, cores, domínio) ficam em dados/configuração, não espalhadas pelo código.
+- Serviços exibidos no site institucional vêm do cadastro (`company_services`); nada é apresentado como disponível sem ter sido cadastrado e publicado pela administração.
+
+## 3. Domínios
+
+| Domínio | Uso | Observação |
+|---|---|---|
+| zinidtech.com.br | Site institucional | domínio principal |
+| www.zinidtech.com.br | Redireciona para o principal | redirect 301 |
+| cursos.zinidtech.com.br | Academy | inclui `/validar/CODIGO` |
+| api.zinidtech.com.br | API | CORS restrito às origens acima |
+| docs.zinidtech.com.br | Documentação técnica | opcional, se publicada |
+
+Nenhum domínio é assumido como registrado ou configurado. DNS, SSL e hospedagem estão em `DEPLOYMENT.md`. As URLs vêm de variáveis de ambiente, para funcionar em local, homologação e produção.
+
+## 4. Tecnologias
+
+- **Backend:** Node.js, TypeScript, Express, PostgreSQL, Prisma, JWT, Zod, Swagger/OpenAPI, Docker. Segurança: Argon2id, refresh tokens com rotação, RBAC, Helmet, CORS, rate limiting.
+- **Frontends:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios, TanStack Query, Lucide Icons.
+- **Monorepo:** npm workspaces (`apps/*`, `packages/*`).
+- **Infra local:** Docker Compose (PostgreSQL, Mailpit).
+
+## 5. Estrutura do monorepositório
+
+```
+zinidtech/
+├── apps/ (backend, corporate-web, academy-web)
+├── packages/ (shared-types, shared-config, ui)
+├── assets/branding/ (zinidtech, academy)
+├── docs/
+├── docker-compose.yml  .env.example  .gitignore  README.md  package.json
+```
+
+Cada app terá seu próprio `package.json`, Dockerfile e ciclo de build/deploy. Os pacotes compartilhados contêm só código reutilizável (tipos, configuração, UI), sem regras de negócio.
+
+## 6. Decisões e pontos em aberto
+
+Decisões tomadas na Fase 1:
+- Um único banco PostgreSQL, com separação lógica entre dados institucionais e educacionais (ver `DATABASE.md`).
+- API única com rotas por domínio e prefixo `/api/v1`.
+- Monorepo com npm workspaces; sem ferramentas adicionais de orquestração por enquanto.
+
+A definir com o responsável pelo projeto (não assumidos):
+- Gateway de pagamento prioritário (Asaas ou Mercado Pago).
+- Provedor de hospedagem de vídeos privados e de armazenamento de arquivos.
+- Provedor de e-mail transacional e de proteção anti-spam.
+- Hospedagem de produção (VPS, PaaS ou outra).
+- Dados empresariais e conta PJ para recebimentos.

@@ -1,0 +1,35 @@
+# Infraestrutura local de desenvolvimento (Fase 1).
+# Os serviços backend, corporate-web e academy-web serão adicionados
+# nas fases em que cada aplicação passar a existir (Dockerfiles próprios).
+name: zinidtech
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zinidtech-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zinidtech}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-zinidtech}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zinidtech} -d ${POSTGRES_DB:-zinidtech}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Caixa de e-mail local para testar confirmação de e-mail, recuperação de senha e contato.
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: zinidtech-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # Interface web
+
+volumes:
+  postgres-data:
