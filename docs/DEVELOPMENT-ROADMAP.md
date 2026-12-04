@@ -5,8 +5,8 @@ Cada fase só começa após autorização explícita. Ao final de cada fase: tes
 | Fase | Entrega | Status |
 |---|---|---|
 | 1 | Arquitetura e estrutura do monorepositório | Concluída |
-| 2 | Identidade visual, logotipos e design system | Concluída, aguardando revisão |
-| 3 | Site institucional ZinidTech | Pendente |
+| 2 | Identidade visual, logotipos e design system | Concluída |
+| 3 | Site institucional ZinidTech | Concluída, aguardando revisão (falta conteúdo da empresa e a API de contato da Fase 4) |
 | 4 | Backend e banco de dados | Pendente |
 | 5 | Autenticação e usuários | Pendente |
 | 6 | Cursos, módulos, aulas e progresso | Pendente |

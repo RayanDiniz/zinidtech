@@ -17,7 +17,7 @@ Três aplicações independentes (execução e implantação separadas) que comp
    gateways de pagamento · SMTP · armazenamento de arquivos/vídeo
 ```
 
-- **corporate-web**: site institucional (serviços, sobre, contato, SEO).
+- **corporate-web**: site institucional estático pré-renderizado (serviços, sobre, contato, SEO), gerado por script TypeScript, sem framework no navegador.
 - **academy-web**: site público da Academy, área do aluno e painel administrativo.
 - **backend**: API REST versionada (`/api/v1`), única fonte de verdade para regras de negócio.
 
@@ -45,7 +45,8 @@ Nenhum domínio é assumido como registrado ou configurado. DNS, SSL e hospedage
 ## 4. Tecnologias
 
 - **Backend:** Node.js, TypeScript, Express, PostgreSQL, Prisma, JWT, Zod, Swagger/OpenAPI, Docker. Segurança: Argon2id, refresh tokens com rotação, RBAC, Helmet, CORS, rate limiting.
-- **Frontends:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios, TanStack Query, Lucide Icons.
+- **Site institucional:** HTML estático gerado por TypeScript (Node 22.18 ou superior, sem dependências de execução), CSS próprio sobre os tokens da marca.
+- **Academy:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios, TanStack Query, Lucide Icons.
 - **Monorepo:** npm workspaces (`apps/*`, `packages/*`).
 - **Infra local:** Docker Compose (PostgreSQL, Mailpit).
 
@@ -68,6 +69,9 @@ Decisões tomadas na Fase 1:
 - Um único banco PostgreSQL, com separação lógica entre dados institucionais e educacionais (ver `DATABASE.md`).
 - API única com rotas por domínio e prefixo `/api/v1`.
 - Monorepo com npm workspaces; sem ferramentas adicionais de orquestração por enquanto.
+
+Decisão da Fase 3:
+- O site institucional é estático pré-renderizado, e não uma aplicação React. Melhor SEO (metadados e dados estruturados no HTML entregue), carregamento mais rápido e testável sem instalar framework. O conteúdo editável pelo administrador será lido da API na Fase 4, no momento do build (com novo build quando o conteúdo mudar) ou no navegador, a definir.
 
 A definir com o responsável pelo projeto (não assumidos):
 - Gateway de pagamento prioritário (Asaas ou Mercado Pago).

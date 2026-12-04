@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0.35" stop-color="#101114" stop-opacity="1"/>
+      <stop offset="1" stop-color="#101114" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#101114"/>
+  <svg x="560" y="-10" width="680" height="680" viewBox="0 0 160 160">@@PATTERN@@</svg>
+  <rect width="1200" height="630" fill="url(#fade)"/>
+  <svg x="80" y="190" width="720" height="152" viewBox="0 0 208.6 44" preserveAspectRatio="xMinYMid meet">@@LOGO@@</svg>
+  <rect x="80" y="372" width="64" height="4" fill="#E32636"/>
+  <text x="80" y="432" font-family="Inter, sans-serif" font-weight="600" font-size="40" fill="#FFFFFF">Tecnologia, serviços e capacitação profissional</text>
+  <text x="80" y="480" font-family="Inter, sans-serif" font-weight="400" font-size="26" fill="#A1A1AA">zinidtech.com.br</text>
+</svg>

@@ -1,0 +1,19 @@
+{
+  "name": "ZinidTech",
+  "tagline": "Tecnologia, serviços e capacitação profissional",
+  "description": "A ZinidTech é uma empresa de tecnologia que oferece soluções, serviços, suporte, desenvolvimento e capacitação profissional.",
+  "heroTitle": "Tecnologia, serviços e capacitação profissional",
+  "heroText": "A ZinidTech é uma empresa de tecnologia que oferece soluções, serviços, suporte, desenvolvimento e capacitação profissional.",
+  "academy": {
+    "title": "ZinidTech Academy",
+    "text": "Conheça a ZinidTech Academy e desenvolva suas habilidades em tecnologia.",
+    "slogan": "Aprenda tecnologia. Desenvolva seu futuro.",
+    "cta": "Conhecer cursos"
+  },
+  "contact": {
+    "email": null,
+    "phone": null,
+    "address": null
+  },
+  "differentials": []
+}

@@ -4,7 +4,7 @@ Na Fase 1 existe apenas a infraestrutura local; as aplicações ainda não foram
 
 ## Requisitos
 
-- Node.js 20.11 ou superior e npm 10 ou superior
+- Node.js 22.18 ou superior e npm 10 ou superior (o site institucional executa TypeScript diretamente)
 - Docker e Docker Compose
 - Git
 
@@ -26,7 +26,19 @@ Na Fase 1 existe apenas a infraestrutura local; as aplicações ainda não foram
    docker compose ps
    ```
 
-Instruções de instalação, migrations e execução de cada aplicação serão acrescentadas nas fases correspondentes.
+## Site institucional (Fase 3)
+
+```bash
+cd apps/corporate-web
+npm install        # ferramentas de desenvolvimento
+npm run build      # gera dist/
+npm run serve      # http://127.0.0.1:4173
+npm test
+```
+
+Variáveis e detalhes em [`apps/corporate-web/README.md`](../apps/corporate-web/README.md).
+
+Instruções de instalação, migrations e execução das demais aplicações serão acrescentadas nas fases correspondentes.
 
 ## Segurança
 

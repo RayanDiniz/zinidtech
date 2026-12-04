@@ -29,6 +29,17 @@ Certificados TLS válidos para todos os subdomínios (por exemplo, emitidos auto
 - **Local:** Docker Compose (PostgreSQL, Mailpit).
 - **Homologação** e **produção:** variáveis de ambiente próprias; segredos fora do repositório.
 
+## Site institucional (corporate-web)
+
+O resultado de `npm run build` é a pasta `apps/corporate-web/dist/`, 100% estática; qualquer hospedagem de arquivos estáticos serve.
+
+- Definir `CORPORATE_URL`, `ACADEMY_URL` e `API_URL` no build de produção. Só com `CORPORATE_URL=https://zinidtech.com.br` a indexação é liberada.
+- Servir `404.html` para caminhos inexistentes (com status 404) e `index.html` para diretórios.
+- Redirecionar `www.zinidtech.com.br` para o domínio principal (301) e forçar HTTPS.
+- Cache: o CSS usa `?v=<hash>`, então pode ter cache longo; as páginas HTML devem ter cache curto.
+- Cabeçalhos de segurança recomendados na hospedagem (Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, HSTS). O site carrega apenas recursos do próprio domínio e envia o formulário para `API_URL`, que precisa estar liberada em `connect-src`.
+- Quando o conteúdo passar a vir da API (Fase 4), definir como o site é reconstruído após cada alteração no painel.
+
 ## Etapas previstas
 
 1. Provisionar banco PostgreSQL gerenciado ou em servidor próprio, com backups.
