@@ -2,14 +2,14 @@
 
 Ecossistema digital da **ZinidTech**, empresa de tecnologia, e de sua unidade de educação, a **ZinidTech Academy**.
 
-> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. O backend e a Academy ainda não foram implementados; os diretórios em `apps/backend` e `apps/academy-web` contêm apenas a descrição do que será construído.
+> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. Fase 4 (backend e banco) entregue em parte: banco de dados e núcleo da API testados; a camada Express, o Prisma Client, o SMTP e o Docker da API ainda não foram executados (ver `docs/API.md`). A Academy (`apps/academy-web`) ainda não foi implementada.
 
 ## Componentes
 
 | Componente | Caminho | Domínio planejado | Fase |
 |---|---|---|---|
 | Site institucional (estático) | `apps/corporate-web` | zinidtech.com.br | 3 (pronto) |
-| API REST | `apps/backend` | api.zinidtech.com.br | 4 em diante |
+| API REST | `apps/backend` | api.zinidtech.com.br | 4 (base) em diante |
 | Plataforma Academy | `apps/academy-web` | cursos.zinidtech.com.br | 10 |
 | Tipos compartilhados | `packages/shared-types` | n/a | 4 |
 | Configuração compartilhada | `packages/shared-config` | n/a | 4 |

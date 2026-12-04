@@ -1,6 +1,8 @@
-# Infraestrutura local de desenvolvimento (Fase 1).
-# Os serviços backend, corporate-web e academy-web serão adicionados
-# nas fases em que cada aplicação passar a existir (Dockerfiles próprios).
+# Infraestrutura local de desenvolvimento.
+# Por padrão sobem só o PostgreSQL e o Mailpit.
+# A API (Fase 4) fica no perfil "api":  docker compose --profile api up -d --build
+# (migrações automáticas antes da API). Os serviços corporate-web e academy-web serão adicionados
+# nas fases em que cada aplicação ganhar Dockerfile.
 name: zinidtech
 
 services:
@@ -30,6 +32,46 @@ services:
     ports:
       - "127.0.0.1:1025:1025"   # SMTP
       - "127.0.0.1:8025:8025"   # Interface web
+
+  # Aplica as migrações SQL (apps/backend/prisma/migrations) e termina.
+  migrate:
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: zinidtech-migrate
+    command: ["npx", "prisma", "migrate", "deploy", "--schema", "apps/backend/prisma/schema.prisma"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-zinidtech}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-zinidtech}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    profiles: ["api"]
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: zinidtech-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-development}
+      API_PORT: "3000"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-zinidtech}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-zinidtech}?schema=public
+      CORPORATE_URL: ${CORPORATE_URL:-http://localhost:5173}
+      ACADEMY_URL: ${ACADEMY_URL:-http://localhost:5174}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      CONTACT_TO: ${CONTACT_TO:-equipe@zinidtech.local}
+      MAIL_FROM: ${MAIL_FROM:-ZinidTech <nao-responda@zinidtech.com.br>}
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
 
 volumes:
   postgres-data:

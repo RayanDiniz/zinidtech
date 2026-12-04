@@ -17,6 +17,10 @@
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
     "corporate:build": "npm run build -w @zinidtech/corporate-web",
-    "corporate:test": "npm test -w @zinidtech/corporate-web"
+    "corporate:test": "npm test -w @zinidtech/corporate-web",
+    "docker:api": "docker compose --profile api up -d --build",
+    "backend:dev": "npm run dev -w @zinidtech/backend",
+    "backend:test": "npm test -w @zinidtech/backend",
+    "backend:typecheck": "npm run typecheck -w @zinidtech/backend"
   }
 }

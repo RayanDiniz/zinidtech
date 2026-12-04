@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/dist-test
+.git
+.env
+.env.*
+!.env.example
+**/*.log
+storage
+uploads
+docs
+assets
+apps/corporate-web
+apps/academy-web
+apps/backend/test

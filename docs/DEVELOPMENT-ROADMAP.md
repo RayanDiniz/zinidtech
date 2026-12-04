@@ -6,8 +6,8 @@ Cada fase só começa após autorização explícita. Ao final de cada fase: tes
 |---|---|---|
 | 1 | Arquitetura e estrutura do monorepositório | Concluída |
 | 2 | Identidade visual, logotipos e design system | Concluída |
-| 3 | Site institucional ZinidTech | Concluída, aguardando revisão (falta conteúdo da empresa e a API de contato da Fase 4) |
-| 4 | Backend e banco de dados | Pendente |
+| 3 | Site institucional ZinidTech | Concluída, aguardando revisão (falta conteúdo da empresa; a API de contato existe desde a Fase 4, mas o site ainda não foi testado contra ela) |
+| 4 | Backend e banco de dados | Concluída em parte, aguardando revisão: banco e núcleo da API testados; Express, Prisma Client, SMTP e Docker ainda não executados (ver `docs/API.md`) |
 | 5 | Autenticação e usuários | Pendente |
 | 6 | Cursos, módulos, aulas e progresso | Pendente |
 | 7 | Avaliações | Pendente |

@@ -38,12 +38,12 @@ O resultado de `npm run build` é a pasta `apps/corporate-web/dist/`, 100% está
 - Redirecionar `www.zinidtech.com.br` para o domínio principal (301) e forçar HTTPS.
 - Cache: o CSS usa `?v=<hash>`, então pode ter cache longo; as páginas HTML devem ter cache curto.
 - Cabeçalhos de segurança recomendados na hospedagem (Content-Security-Policy, X-Content-Type-Options, Referrer-Policy, HSTS). O site carrega apenas recursos do próprio domínio e envia o formulário para `API_URL`, que precisa estar liberada em `connect-src`.
-- Quando o conteúdo passar a vir da API (Fase 4), definir como o site é reconstruído após cada alteração no painel.
+- Se o conteúdo passar a vir da API (rotas `GET /api/v1/site/*` já existem), definir como o site é reconstruído após cada alteração no painel. Hoje o site lê os JSON.
 
 ## Etapas previstas
 
 1. Provisionar banco PostgreSQL gerenciado ou em servidor próprio, com backups.
-2. Implantar o backend (container) e executar migrations.
+2. Implantar o backend (container, `apps/backend/Dockerfile`; **ainda não construído nem testado**) e executar as migrações (`prisma migrate deploy`). Em produção: `NODE_ENV=production`, `TRUST_PROXY` conforme os proxies reais, `CORPORATE_URL` e `ACADEMY_URL` em https, SMTP e `CONTACT_TO` configurados, Swagger desligado (padrão).
 3. Implantar `corporate-web` e `academy-web` como aplicações estáticas ou containers.
 4. Configurar DNS, SSL, CORS e variáveis de ambiente.
 5. Configurar webhooks do gateway apontando para a API.

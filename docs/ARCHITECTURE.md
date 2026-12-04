@@ -71,7 +71,7 @@ Decisões tomadas na Fase 1:
 - Monorepo com npm workspaces; sem ferramentas adicionais de orquestração por enquanto.
 
 Decisão da Fase 3:
-- O site institucional é estático pré-renderizado, e não uma aplicação React. Melhor SEO (metadados e dados estruturados no HTML entregue), carregamento mais rápido e testável sem instalar framework. O conteúdo editável pelo administrador será lido da API na Fase 4, no momento do build (com novo build quando o conteúdo mudar) ou no navegador, a definir.
+- O site institucional é estático pré-renderizado, e não uma aplicação React. Melhor SEO (metadados e dados estruturados no HTML entregue), carregamento mais rápido e testável sem instalar framework. O conteúdo editável pelo administrador poderá vir da API (rotas públicas `GET /api/v1/site/*` existem desde a Fase 4), no momento do build (com novo build quando o conteúdo mudar) ou no navegador; **o site ainda lê os JSON** e a escolha continua pendente.
 
 A definir com o responsável pelo projeto (não assumidos):
 - Gateway de pagamento prioritário (Asaas ou Mercado Pago).
@@ -79,3 +79,28 @@ A definir com o responsável pelo projeto (não assumidos):
 - Provedor de e-mail transacional e de proteção anti-spam.
 - Hospedagem de produção (VPS, PaaS ou outra).
 - Dados empresariais e conta PJ para recebimentos.
+
+## Backend (Fase 4)
+
+Estrutura de `apps/backend`:
+
+```
+prisma/            schema.prisma e migrations SQL (fonte de verdade do banco)
+src/http/          núcleo independente do Express: despacho de rotas, CORS, limite de taxa,
+                   envelope de resposta, erros, paginação
+src/modules/       contact, site, health: rotas, regras e serviços
+src/infra/         ligações com o mundo externo: Prisma (repositórios) e SMTP (Nodemailer)
+src/ports.ts       interfaces que a lógica usa (repositórios, e-mail, saúde)
+src/openapi.ts     especificação gerada da tabela de rotas (src/routes.ts)
+src/app.ts         adaptador Express (helmet, JSON, Swagger UI); só traduz entrada e saída
+src/server.ts      composição: config, Prisma, rotas, desligamento limpo
+```
+
+Decisões:
+
+- **A lógica não depende do Express nem do Prisma.** O núcleo recebe uma requisição neutra e devolve uma resposta; o Express é um adaptador fino. Isso permitiu testar quase tudo sem servidor e sem banco (portas com implementações falsas nos testes).
+- **Uma tabela de rotas** (`src/routes.ts`) alimenta o servidor e o OpenAPI; documentação e código não divergem.
+- **CORS, limite de requisições, erros e formato de resposta** são implementados no núcleo, não espalhados em middlewares.
+- **Configuração por variáveis de ambiente validadas com Zod** na inicialização; o processo recusa subir com configuração inválida e nunca imprime valores (senhas) na mensagem de erro.
+- Logs em JSON sem dados pessoais.
+- Node executa o TypeScript diretamente (Node 22.18+), como no site institucional; não há etapa de compilação. A imagem Docker segue o mesmo caminho.

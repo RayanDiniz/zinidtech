@@ -48,7 +48,7 @@ Assim, ambientes de teste e homologação não aparecem em buscadores por engano
 
 ## Conteúdo
 
-Vem de `content/*.json` (ver [`content/README.md`](content/README.md)), no formato das futuras tabelas `company_services` e `company_settings`. Na Fase 4 a fonte passa a ser a API, sem alterar as páginas.
+Vem de `content/*.json` (ver [`content/README.md`](content/README.md)), no formato das futuras tabelas `company_services` e `company_settings`. A API da Fase 4 já expõe os serviços publicados e o conteúdo público, mas o site **ainda lê estes JSON**; religá-lo à API depende de decidir entre ler no build ou no navegador.
 
 - Só serviços com `"status": "published"` geram página, aparecem em listas e no sitemap. Rascunhos nunca saem.
 - Seções sem conteúdo não aparecem. Páginas sem conteúdo próprio ficam `noindex` e fora do sitemap.
@@ -62,14 +62,14 @@ Títulos e descrições por página, URLs amigáveis com barra final, `canonical
 
 Campos: nome, e-mail, telefone (com DDD), empresa (opcional), serviço de interesse, mensagem e consentimento.
 
-- **Validação** em `public/js/validation.js`, módulo puro com as regras que a API da Fase 4 deve repetir no servidor.
+- **Validação** em `public/js/validation.js`, módulo puro cujas regras a API (`apps/backend`) repete no servidor; um teste do backend compara os dois.
 - **Anti-spam:** campo-armadilha (honeypot) invisível e carimbo de tempo de abertura (`startedAt`) enviado à API. Um provedor de captcha ainda não foi escolhido (`ANTISPAM_*` no `.env.example`).
 - **Envio:** `POST {API_URL}/api/v1/contact` em JSON. O contrato está em [`docs/API.md`](../../docs/API.md). O envio de e-mails é responsabilidade do backend.
 - O formulário nunca mostra sucesso sem resposta positiva da API, nem exibe detalhes técnicos de erro ao visitante.
 
 ## Limitações atuais
 
-- **A API de contato ainda não existe** (Fase 4). Até lá, o formulário valida normalmente, mas o envio mostra "Não foi possível enviar sua mensagem agora".
+- **A API de contato foi escrita na Fase 4 (`apps/backend`), mas o site ainda não foi testado contra ela.** Sem a API no ar em `API_URL`, o envio mostra "Não foi possível enviar sua mensagem agora". Atenção: a API só aceita o serviço `geral` ou serviços publicados na tabela `company_services`; serviços que existem só nos JSON do site recebem erro 422 até serem cadastrados no banco.
 - A página de Política de Privacidade está vazia; o formulário já exige consentimento e aponta para ela. O texto precisa ser fornecido.
 - Fontes em WOFF (o ambiente de desenvolvimento não tinha o compressor de WOFF2).
 - Telefones de fora do Brasil não são aceitos no formulário nesta versão.

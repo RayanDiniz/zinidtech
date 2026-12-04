@@ -1,6 +1,6 @@
 # Modelagem inicial do banco de dados
 
-PostgreSQL com Prisma. **Este documento é o plano da Fase 1**: o schema Prisma e as migrations serão criados na Fase 4 e refinados nas fases seguintes.
+PostgreSQL 16 com Prisma. **Estado (Fase 4):** a primeira migração e o `schema.prisma` existem (ver [Implementação](#implementação-fase-4)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
 
 ## Separação lógica
 
@@ -42,3 +42,62 @@ Um único banco, dois grupos de entidades, para facilitar evolução e eventual 
 - CPF: validado no cadastro, nunca exposto em respostas públicas nem na validação de certificados; armazenamento com proteção adicional (definida na Fase 5).
 - E-mail e CPF nunca aparecem em `certificates` públicos.
 - Política de retenção e exclusão será documentada na Fase 12.
+
+## Implementação (Fase 4)
+
+**Onde:** `apps/backend/prisma/schema.prisma` e `apps/backend/prisma/migrations/20260101000000_init/migration.sql`.
+
+**Fonte de verdade:** a migração SQL, escrita à mão. O `schema.prisma` descreve tabelas, colunas e relações para o Prisma Client. O que o Prisma não expressa (CHECK, índices parciais, FKs compostas, gatilhos, restrições adiáveis) existe só no SQL.
+
+### Tabelas (28)
+
+As 27 do plano mais `role_permissions` (a relação N—N entre papéis e permissões precisa de uma tabela de ligação). Nomes de tabelas e colunas em `snake_case`; chaves primárias UUID (`gen_random_uuid()`); datas em `timestamptz`; dinheiro em `integer` (centavos).
+
+### O que o banco garante por conta própria
+
+| Regra | Como |
+|---|---|
+| E-mail único e sempre em minúsculas | `UNIQUE` + `CHECK (email = lower(email))` |
+| CPF único (vários usuários podem ficar sem CPF) | `UNIQUE` sobre coluna que aceita `NULL` |
+| Uma matrícula **em aberto** (ATIVA ou SUSPENSA) por usuário e curso | índice único parcial; matrículas EXPIRADA/CANCELADA não bloqueiam nova matrícula |
+| Origem da matrícula coerente | PAGAMENTO exige item de pedido; ADMIN exige quem liberou |
+| Acesso temporário tem validade posterior ao início; vitalício não expira | `CHECK` em `courses` e `enrollments` |
+| Webhook idempotente | `UNIQUE (provider, provider_event_id)`; o backend usa `ON CONFLICT DO NOTHING` para detectar repetição |
+| Pagamento não duplica no provedor | `UNIQUE (provider, provider_payment_id)`; confirmado exige `paid_at` |
+| Um progresso por matrícula e aula | `UNIQUE (enrollment_id, lesson_id)` |
+| Notas de 0 a 10 | `CHECK` em `exams.passing_grade` e `exam_attempts.grade` (`numeric(4,2)`) |
+| Uma tentativa em andamento por matrícula e prova; número de tentativa único | índice único parcial + `UNIQUE` |
+| Tentativa enviada tem data, nota e resultado | `CHECK` |
+| Uma alternativa correta por questão | índice único parcial |
+| A alternativa respondida pertence à questão | FK composta `(option_id, question_id)` |
+| Certificado: código único e com formato restrito; um por matrícula | `UNIQUE` + `CHECK` |
+| Certificado coerente com matrícula, tentativa, curso e usuário | FKs compostas |
+| Revogação coerente (`status` e `revoked_at` andam juntos) | `CHECK` |
+| Trilha de auditoria imutável | gatilhos recusam `UPDATE` e `DELETE` em `audit_logs` |
+| `updated_at` sempre atualizado | gatilho `set_updated_at` |
+| Reordenação de módulos, aulas, questões e alternativas numa transação | `UNIQUE ... DEFERRABLE INITIALLY DEFERRED` |
+| Não apagar o que tem histórico | `ON DELETE RESTRICT` em usuários com pedidos, cursos com matrículas, pedidos com pagamentos, matrículas com certificado |
+| Toda chave estrangeira tem índice de apoio | verificado por teste |
+
+### Decisões desta fase
+
+- `audit_logs.actor_user_id` **não tem chave estrangeira**: a trilha é imutável e precisa sobreviver à remoção do usuário (descoberto em teste: com FK `ON DELETE SET NULL`, o gatilho de imutabilidade bloqueava a exclusão do usuário).
+- `users.cpf` guarda o valor que a Fase 5 definir (protegido). **Nenhuma proteção é aplicada ainda**; não grave CPF real antes da Fase 5.
+- `users`: exclusão lógica (`status = DELETED` e `deleted_at` andam juntos).
+- `contact_messages.service_slug` guarda o slug (ou `geral`) **sem FK**: o serviço pode ser despublicado depois e o registro do contato deve permanecer.
+- `company_services` espelha o formato do JSON do site (`description`, `benefits`, `applications` são listas JSON). O slug `geral` é reservado.
+- `company_settings` é chave/valor JSON. Convenção: só chaves que começam com `public.` são devolvidas pela rota pública `GET /api/v1/site/content`.
+- `roles` já nasce com SUPER_ADMIN, ADMIN, INSTRUCTOR e STUDENT. **`permissions` fica vazia**: a lista de permissões será definida junto com a autorização (Fase 5), e nada foi inventado antes.
+- Fotografias (`title_snapshot`, `holder_name`, `course_title`) preservam o histórico de pedidos e certificados se o curso ou o nome mudar. CPF e e-mail nunca entram em `certificates`.
+- Um curso pode ter mais de uma avaliação (sem restrição de uma por curso); a regra de qual vale para o certificado será definida na Fase 7.
+
+### Como foi testado
+
+Contra um **PostgreSQL 16.15 real** (testes em `apps/backend/test/db/`): todas as migrações são aplicadas num banco temporário e 49 testes tentam violar cada regra da tabela acima. Outros 6 testes conferem a paridade entre `schema.prisma` e o banco (tabelas, colunas, nulabilidade, enums, índices, chaves estrangeiras). Sem PostgreSQL disponível (variáveis `PGHOST`, `PGPORT`, `PGUSER`), esses testes são pulados e o relatório diz que foram pulados.
+
+### O que NÃO foi verificado
+
+- `prisma validate`, `prisma generate` e `prisma migrate deploy` **não foram executados** (a CLI do Prisma não estava disponível). A paridade é conferida por um leitor próprio do `schema.prisma`, que não é o validador oficial. Rode `npm run prisma:validate -w @zinidtech/backend` e relate qualquer erro.
+- **Cuidado com `prisma migrate dev`:** ele compara o banco com o `schema.prisma` e pode propor remover os índices parciais, `CHECK`s e gatilhos que só existem no SQL. Nunca aceite uma migração gerada que apague essas estruturas. O fluxo seguro é criar novas pastas em `prisma/migrations/` escrevendo o SQL à mão e aplicar com `migrate deploy`. Esse comportamento não foi testado aqui.
+- Desempenho com volume real de dados.
+- Rotina de backup e restauração (Fase 12).
