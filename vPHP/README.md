@@ -1,1 +1,0 @@
-##Zinid Tech
