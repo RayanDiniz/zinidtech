@@ -1,5 +1,13 @@
 # packages/ui
 
-Design system compartilhado: tokens de design (cores, tipografia, espaçamento) e componentes reutilizáveis.
+Design system compartilhado da ZinidTech.
 
-**Estado:** não implementado (Fase 2, junto com a identidade visual).
+**Estado:** tokens e preset do Tailwind prontos (Fase 2). Componentes React ainda não implementados; serão criados junto com as aplicações (a partir da Fase 3).
+
+## Conteúdo
+
+- `tokens/tokens.json`: tokens de design (fonte de verdade): cores, fontes, espaçamento, raios.
+- `tokens/tokens.css`: os mesmos valores como variáveis CSS (`--zt-*`).
+- `tailwind.preset.cjs`: preset do Tailwind CSS com os tokens.
+
+Regras de uso: [`docs/BRAND-GUIDELINES.md`](../../docs/BRAND-GUIDELINES.md).

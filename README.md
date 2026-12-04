@@ -2,7 +2,7 @@
 
 Ecossistema digital da **ZinidTech**, empresa de tecnologia, e de sua unidade de educação, a **ZinidTech Academy**.
 
-> **Status:** Fase 1 (arquitetura e estrutura do monorepositório). Nenhuma aplicação foi implementada ainda; os diretórios em `apps/` e `packages/` contêm apenas a descrição do que será construído nas próximas fases.
+> **Status:** Fases 1 (arquitetura) e 2 (identidade visual e design tokens) concluídas. Nenhuma aplicação foi implementada ainda; os diretórios em `apps/` contêm apenas a descrição do que será construído nas próximas fases.
 
 ## Componentes
 
@@ -13,7 +13,7 @@ Ecossistema digital da **ZinidTech**, empresa de tecnologia, e de sua unidade de
 | Plataforma Academy | `apps/academy-web` | cursos.zinidtech.com.br | 10 |
 | Tipos compartilhados | `packages/shared-types` | n/a | 4 |
 | Configuração compartilhada | `packages/shared-config` | n/a | 4 |
-| Componentes de UI | `packages/ui` | n/a | 2 |
+| Design tokens e (futuros) componentes de UI | `packages/ui` | n/a | 2 (tokens), 3 em diante (componentes) |
 
 Os domínios são planejados; este repositório não assume que estejam registrados ou configurados (ver `docs/DEPLOYMENT.md`).
 

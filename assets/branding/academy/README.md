@@ -1,5 +1,7 @@
 # assets/branding/academy
 
-Reservado para os arquivos da marca ZinidTech Academy (SVG e PNG), derivada da marca principal.
+Arquivos da submarca **ZinidTech Academy**: logotipos horizontais e compactos (fundo escuro, fundo claro, monocromático preto e branco), favicon e ícone de aplicação. SVGs na raiz desta pasta; PNGs em `png/`.
 
-**Estado:** vazio. Os logotipos serão criados na Fase 2.
+A Academy usa o símbolo da ZinidTech com uma trilha de progresso de três módulos. Regras de uso: [`docs/BRAND-GUIDELINES.md`](../../../docs/BRAND-GUIDELINES.md).
+
+Os arquivos são gerados por `../_source/build_brand.py` e `../_source/build_png.sh`.

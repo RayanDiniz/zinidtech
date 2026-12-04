@@ -1,5 +1,7 @@
 # assets/branding/zinidtech
 
-Reservado para os arquivos da marca principal (SVG e PNG): logo horizontal, compacta, monocromática, fundos claro e escuro, favicon e ícone de aplicação.
+Arquivos da marca principal **ZinidTech**: logotipos horizontais e compactos (fundo escuro, fundo claro, monocromático preto e branco), favicon, ícone de aplicação e padrão de trilhas. SVGs na raiz desta pasta; PNGs em `png/`.
 
-**Estado:** vazio. Os logotipos serão criados na Fase 2.
+Regras de uso, cores e tamanhos mínimos: [`docs/BRAND-GUIDELINES.md`](../../../docs/BRAND-GUIDELINES.md).
+
+Os arquivos são gerados por `../_source/build_brand.py` e `../_source/build_png.sh`. Não edite os SVGs à mão: altere o script e gere de novo.
