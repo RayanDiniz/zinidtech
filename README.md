@@ -2,14 +2,14 @@
 
 Ecossistema digital da **ZinidTech**, empresa de tecnologia, e de sua unidade de educação, a **ZinidTech Academy**.
 
-> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. Fase 4 (backend e banco) entregue em parte: banco de dados e núcleo da API testados; a camada Express, o Prisma Client, o SMTP e o Docker da API ainda não foram executados (ver `docs/API.md`). A Academy (`apps/academy-web`) ainda não foi implementada.
+> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. Fases 4 (backend e banco) e 5 (autenticação e usuários) entregues em parte: banco de dados e núcleo da API testados; a camada Express, o Prisma Client, o SMTP, o Argon2 e o Docker da API ainda não foram executados (ver `docs/API.md` e `docs/AUTHENTICATION.md`). A Academy (`apps/academy-web`) ainda não foi implementada.
 
 ## Componentes
 
 | Componente | Caminho | Domínio planejado | Fase |
 |---|---|---|---|
 | Site institucional (estático) | `apps/corporate-web` | zinidtech.com.br | 3 (pronto) |
-| API REST | `apps/backend` | api.zinidtech.com.br | 4 (base) em diante |
+| API REST | `apps/backend` | api.zinidtech.com.br | 4 (base), 5 (autenticação) em diante |
 | Plataforma Academy | `apps/academy-web` | cursos.zinidtech.com.br | 10 |
 | Tipos compartilhados | `packages/shared-types` | n/a | 4 |
 | Configuração compartilhada | `packages/shared-config` | n/a | 4 |
@@ -22,6 +22,7 @@ Os domínios são planejados; este repositório não assume que estejam registra
 - [Arquitetura](docs/ARCHITECTURE.md)
 - [Banco de dados](docs/DATABASE.md)
 - [API](docs/API.md)
+- [Autenticação e proteção de dados](docs/AUTHENTICATION.md)
 - [Instalação](docs/INSTALLATION.md)
 - [Pagamentos](docs/PAYMENTS.md)
 - [Certificados](docs/CERTIFICATES.md)

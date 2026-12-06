@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -43,6 +43,8 @@ export interface TestDb {
   name: string;
   /** Executa SQL; nunca lança. */
   run(sql: string): SqlResult;
+  /** Executa SQL em outra conexão, sem bloquear (para testes de concorrência). */
+  runAsync(sql: string): Promise<SqlResult>;
   /** Executa SQL que deve funcionar e devolve a primeira linha da saída. */
   scalar(sql: string): string;
   /** Executa SQL que deve funcionar e devolve as linhas (colunas separadas por "|"). */
@@ -62,9 +64,20 @@ export function createTestDb(): TestDb {
     }
   }
   const run = (sql: string): SqlResult => psql(name, ['-At'], sql);
+  const runAsync = (sql: string): Promise<SqlResult> =>
+    new Promise((resolveP) => {
+      const child = spawn('psql', ['-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', '-d', name]);
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d: Buffer) => (stdout += d.toString()));
+      child.stderr.on('data', (d: Buffer) => (stderr += d.toString()));
+      child.on('close', (code) => resolveP({ ok: code === 0, stdout, stderr }));
+      child.stdin.end(sql);
+    });
   return {
     name,
     run,
+    runAsync,
     scalar(sql) {
       const r = run(sql);
       if (!r.ok) throw new Error(`SQL falhou: ${r.stderr}\n${sql}`);

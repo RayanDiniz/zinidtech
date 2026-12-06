@@ -65,6 +65,14 @@ services:
       SMTP_PORT: "1025"
       CONTACT_TO: ${CONTACT_TO:-equipe@zinidtech.local}
       MAIL_FROM: ${MAIL_FROM:-ZinidTech <nao-responda@zinidtech.com.br>}
+      # Autenticação: sem valor padrão de propósito. Se faltar, a API recusa subir e diz qual variável falta (veja .env.example).
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-}
+      CPF_ENCRYPTION_KEY: ${CPF_ENCRYPTION_KEY:-}
+      CPF_HASH_KEY: ${CPF_HASH_KEY:-}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-30d}
+      PRIVACY_POLICY_VERSION: ${PRIVACY_POLICY_VERSION:-}
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
     depends_on:

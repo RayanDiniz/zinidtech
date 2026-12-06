@@ -17,9 +17,9 @@ describe('núcleo HTTP: roteamento e formato', () => {
     assert.deepEqual(r.body, { success: false, message: 'Recurso não encontrado.', data: null, meta: { code: 'NOT_FOUND', requestId: 'r404' } });
   });
 
-  it('domínios ainda não implementados (auth, cursos, pagamentos...) respondem 404, não "em breve"', async () => {
+  it('domínios ainda não implementados (cursos, pagamentos...) respondem 404, não "em breve"', async () => {
     const h = harness();
-    for (const p of ['auth/login', 'users', 'courses', 'modules', 'lessons', 'enrollments', 'progress', 'exams', 'orders', 'payments', 'certificates', 'admin']) {
+    for (const p of ['courses', 'modules', 'lessons', 'enrollments', 'progress', 'exams', 'orders', 'payments', 'certificates', 'admin']) {
       assert.equal((await h.call('GET', `/api/v1/${p}`)).status, 404, p);
     }
   });
@@ -45,7 +45,7 @@ describe('núcleo HTTP: roteamento e formato', () => {
   });
 
   it('limite global por IP: 429 com Retry-After e cabeçalhos RateLimit', async () => {
-    const h = harness({ config: { rateLimit: { windowMs: 60_000, globalMax: 3, contactMax: 3 } } });
+    const h = harness({ config: { rateLimit: { windowMs: 60_000, globalMax: 3, contactMax: 3, loginMax: 1000, authMax: 1000 } } });
     const first = await h.call('GET', '/api/v1/health');
     assert.equal(first.headers['RateLimit-Limit'], '3');
     assert.equal(first.headers['RateLimit-Remaining'], '2');

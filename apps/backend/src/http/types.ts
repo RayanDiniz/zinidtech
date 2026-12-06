@@ -20,8 +20,22 @@ export interface ApiResponse {
   headers: Record<string, string>;
 }
 
+export type Role = 'SUPER_ADMIN' | 'ADMIN' | 'INSTRUCTOR' | 'STUDENT';
+
+/** Quem está chamando, depois da autenticação. O papel vem do banco a cada requisição (não do token). */
+export interface Principal {
+  userId: string;
+  sessionId: string;
+  role: Role;
+}
+
+/** Valida o token de acesso e a sessão. Devolve null se o token for inválido, expirado, de sessão encerrada ou de usuário inativo. */
+export type Authenticator = (bearerToken: string) => Promise<Principal | null>;
+
 export interface HandlerContext {
   params: Record<string, string>;
+  /** Presente nas rotas com `auth`. */
+  principal?: Principal;
 }
 
 export interface HandlerResult {
@@ -52,7 +66,9 @@ export interface Route {
   operationId: string;
   cors: CorsPolicy;
   /** Nome do limitador específico desta rota, além do global. */
-  rateLimit?: 'contact';
+  rateLimit?: 'contact' | 'login' | 'auth';
+  /** Exige token de acesso (Authorization: Bearer). `roles` restringe por papel; sem `roles`, qualquer usuário autenticado. */
+  auth?: { roles?: readonly Role[] };
   /** Rota recebe corpo JSON. */
   hasBody?: boolean;
   /** Cache-Control da resposta de sucesso. Padrão: no-store. */

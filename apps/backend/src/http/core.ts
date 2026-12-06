@@ -3,9 +3,9 @@ import type { Config } from '../config.ts';
 import type { Logger } from '../logger.ts';
 import { corsHeaders, preflightHeaders } from './cors.ts';
 import { failure } from './envelope.ts';
-import { AppError } from './errors.ts';
+import { AppError, forbidden, unauthorized } from './errors.ts';
 import { FixedWindowLimiter } from './rate-limit.ts';
-import type { ApiRequest, ApiResponse, CorsPolicy, Route } from './types.ts';
+import type { ApiRequest, ApiResponse, Authenticator, CorsPolicy, Principal, Route } from './types.ts';
 
 interface CompiledRoute {
   route: Route;
@@ -35,6 +35,8 @@ export interface ApiCore {
 
 export interface CoreOptions {
   config: Pick<Config, 'corporateOrigin' | 'academyOrigin' | 'extraOrigins' | 'rateLimit' | 'env'>;
+  /** Obrigatório se alguma rota usar `auth`. */
+  authenticate?: Authenticator;
   routes: readonly Route[];
   log: Logger;
   now?: () => number;
@@ -58,7 +60,14 @@ export function createCore(options: CoreOptions): ApiCore {
   };
 
   const globalLimiter = new FixedWindowLimiter({ max: config.rateLimit.globalMax, windowMs: config.rateLimit.windowMs, now });
-  const contactLimiter = new FixedWindowLimiter({ max: config.rateLimit.contactMax, windowMs: config.rateLimit.windowMs, now });
+  const routeLimiters = {
+    contact: new FixedWindowLimiter({ max: config.rateLimit.contactMax, windowMs: config.rateLimit.windowMs, now }),
+    login: new FixedWindowLimiter({ max: config.rateLimit.loginMax, windowMs: config.rateLimit.windowMs, now }),
+    auth: new FixedWindowLimiter({ max: config.rateLimit.authMax, windowMs: config.rateLimit.windowMs, now }),
+  };
+  if (options.routes.some((r) => r.auth !== undefined) && options.authenticate === undefined) {
+    throw new Error('Há rotas com auth, mas nenhum autenticador foi informado');
+  }
 
   function respond(
     req: ApiRequest,
@@ -125,7 +134,7 @@ export function createCore(options: CoreOptions): ApiCore {
 
     // Limite de taxa: global por IP e, se houver, específico da rota.
     const g = globalLimiter.hit(req.ip);
-    const specific = route.rateLimit === 'contact' ? contactLimiter.hit(req.ip) : null;
+    const specific = route.rateLimit === undefined ? null : routeLimiters[route.rateLimit].hit(`${route.rateLimit}:${req.ip}`);
     const blocked = !g.allowed ? g : specific !== null && !specific.allowed ? specific : null;
     const shown = specific ?? g;
     const rateHeaders = {
@@ -150,7 +159,20 @@ export function createCore(options: CoreOptions): ApiCore {
           throw new AppError(400, 'BAD_REQUEST', 'O corpo da requisição deve ser um objeto JSON.');
         }
       }
-      const result = await route.handler(req, { params: matched.params });
+      let principal: Principal | undefined;
+      if (route.auth !== undefined) {
+        const header = req.headers.authorization ?? '';
+        const m = /^Bearer ([A-Za-z0-9._~+/=-]{1,4096})$/.exec(header);
+        if (m === null) throw unauthorized();
+        const found = await (options.authenticate as Authenticator)(m[1] as string);
+        if (found === null) throw unauthorized('Sessão inválida ou expirada. Entre novamente.');
+        if (route.auth.roles !== undefined && !route.auth.roles.includes(found.role)) {
+          log.warn('auth.forbidden', { route: route.path, userId: found.userId, role: found.role, requestId: req.requestId });
+          throw forbidden();
+        }
+        principal = found;
+      }
+      const result = await route.handler(req, principal === undefined ? { params: matched.params } : { params: matched.params, principal });
       const cache: Record<string, string> = route.cacheControl === undefined ? {} : { 'Cache-Control': route.cacheControl };
       return respond(req, result.status ?? 200, result.body, { ...baseHeaders, ...rateHeaders, ...cache, ...(result.headers ?? {}) }, meta);
     } catch (err) {

@@ -26,7 +26,7 @@ describe('camada Express', { skip }, () => {
   let h: ReturnType<typeof harness>;
 
   before(async () => {
-    h = harness({ config: { rateLimit: { windowMs: 60_000, globalMax: 1000, contactMax: 1000 } } });
+    h = harness({ config: { rateLimit: { windowMs: 60_000, globalMax: 1000, contactMax: 1000, loginMax: 1000, authMax: 1000 } } });
     const app = (createApp as NonNullable<typeof createApp>)({ core: h.core, config, openapi: h.openapi, log: silentLogger });
     await new Promise<void>((resolve) => {
       server = app.listen(0, '127.0.0.1', resolve);

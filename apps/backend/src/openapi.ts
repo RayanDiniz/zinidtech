@@ -43,6 +43,11 @@ export function buildOpenApi(routes: readonly Route[], info: { version: string; 
         content: { 'application/json': { schema: { $ref: resp.status < 400 ? '#/components/schemas/Success' : '#/components/schemas/Error' } } },
       };
     }
+    if (r.auth !== undefined) {
+      const e = { content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
+      responses['401'] ??= { description: 'Não autenticado ou token inválido', ...e };
+      if (r.auth.roles !== undefined) responses['403'] ??= { description: 'Papel sem permissão', ...e };
+    }
     if (responses['429'] === undefined) responses['429'] = { description: 'Limite de requisições excedido', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
     if (responses['500'] === undefined) responses['500'] = { description: 'Erro interno', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } };
     path[r.method.toLowerCase()] = {
@@ -60,6 +65,7 @@ export function buildOpenApi(routes: readonly Route[], info: { version: string; 
             },
           }
         : {}),
+      ...(r.auth !== undefined ? { security: [{ bearerAuth: [] }] } : {}),
       responses,
     };
   }
@@ -68,10 +74,13 @@ export function buildOpenApi(routes: readonly Route[], info: { version: string; 
     info: {
       title: 'API ZinidTech',
       version: info.version,
-      description: 'API REST centralizada da ZinidTech. Todas as respostas seguem o formato { success, message, data, meta }. Nesta fase estão disponíveis saúde, site institucional e contato; os demais domínios chegam nas fases seguintes.',
+      description: 'API REST centralizada da ZinidTech. Todas as respostas seguem o formato { success, message, data, meta }. Estão disponíveis saúde, site institucional, contato, autenticação e usuários; os demais domínios chegam nas fases seguintes.',
     },
     servers: [{ url: info.serverUrl }],
     paths,
-    components: { schemas: { Success: successEnvelope, Error: errorEnvelope } },
+    components: {
+      securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT', description: 'Token de acesso obtido em /auth/login' } },
+      schemas: { Success: successEnvelope, Error: errorEnvelope },
+    },
   };
 }

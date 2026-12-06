@@ -9,9 +9,11 @@ export function fixtures(db: TestDb) {
 
   const user = (over: { email?: string; cpf?: string | null; role?: string } = {}): string => {
     const email = over.email ?? `user${n()}@example.com`;
-    const cpf = over.cpf === undefined ? 'null' : over.cpf === null ? 'null' : `'${over.cpf}'`;
+    const hasCpf = over.cpf !== undefined && over.cpf !== null;
+    const cpf = hasCpf ? `'${over.cpf}'` : 'null';
+    const enc = hasCpf ? `'v1.teste'` : 'null';
     return db.scalar(
-      `insert into users (role_id, name, email, cpf, status) values ('${roleId(over.role)}', 'Pessoa Teste', '${email}', ${cpf}, 'ACTIVE') returning id`,
+      `insert into users (role_id, name, email, cpf_hash, cpf_encrypted, status) values ('${roleId(over.role)}', 'Pessoa Teste', '${email}', ${cpf}, ${enc}, 'ACTIVE') returning id`,
     );
   };
 

@@ -1,6 +1,6 @@
 # Estratégia da API
 
-**Estado (Fase 4):** a base da API está implementada em `apps/backend`: formato de resposta, erros, CORS, limite de requisições, paginação, documentação OpenAPI/Swagger, saúde, leitura pública do site institucional e contato. **Os domínios de negócio (auth, usuários, cursos, matrículas, provas, pedidos, pagamentos, certificados, admin) ainda não existem**; eles respondem 404 até suas fases. A parte de núcleo é testada; a camada Express e o acesso ao banco via Prisma **não foram executados** (ver [Limitações](#limitações-da-fase-4)).
+**Estado (Fase 5):** a base da API (Fase 4) e a **autenticação e usuários (Fase 5)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários. **Os demais domínios (cursos, matrículas, provas, pedidos, pagamentos, certificados, admin) ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md).
 
 ## Princípios
 
@@ -13,7 +13,7 @@
 
 ## Rotas por domínio (planejadas)
 
-Prefixos reservados para as próximas fases. **Nenhum destes domínios existe ainda** (respondem 404).
+Prefixos reservados para as próximas fases. `auth` e `users` existem desde a Fase 5; **os demais ainda não existem** (respondem 404).
 
 ```
 /api/v1/auth          /api/v1/users         /api/v1/courses
@@ -22,7 +22,7 @@ Prefixos reservados para as próximas fases. **Nenhum destes domínios existe ai
 /api/v1/payments      /api/v1/certificates  /api/v1/admin
 ```
 
-Rotas implementadas na Fase 4 estão na tabela abaixo. O site institucional ainda lê os arquivos JSON no build; as rotas públicas de serviços e conteúdo já existem, mas o site **não foi religado** a elas (decisão pendente: ler a API no build ou no navegador).
+Rotas implementadas estão nas tabelas abaixo. O site institucional ainda lê os arquivos JSON no build; as rotas públicas de serviços e conteúdo já existem, mas o site **não foi religado** a elas (decisão pendente: ler a API no build ou no navegador).
 
 ## Formato de resposta
 
@@ -37,7 +37,7 @@ Rotas implementadas na Fase 4 estão na tabela abaixo. O site institucional aind
 
 Em erro: `success: false`, `message` legível, `data: null`, `meta.code` (código estável, ex.: `VALIDATION_ERROR`), `meta.requestId` e, quando aplicável, `meta.errors` com as mensagens por campo. Em listagens, `meta` traz `page`, `pageSize`, `total` e `totalPages`. Toda resposta carrega o cabeçalho `X-Request-Id`.
 
-Códigos: `BAD_REQUEST` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413), `VALIDATION_ERROR` (422), `RATE_LIMITED` e `TOO_FAST` (429), `INTERNAL_ERROR` (500), `SERVICE_UNAVAILABLE` (503). Erros 500 nunca expõem a causa.
+Códigos: `BAD_REQUEST` (400), `UNAUTHORIZED` e `INVALID_CREDENTIALS` (401), `FORBIDDEN` e `EMAIL_NOT_VERIFIED` (403), `INVALID_TOKEN` (400, link de e-mail inválido ou expirado), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413), `VALIDATION_ERROR` (422), `RATE_LIMITED` e `TOO_FAST` (429), `INTERNAL_ERROR` (500), `SERVICE_UNAVAILABLE` (503). Erros 500 nunca expõem a causa.
 
 ## Endpoints implementados (Fase 4)
 
@@ -52,11 +52,38 @@ Códigos: `BAD_REQUEST` (400), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `U
 | `GET /api/v1/openapi.json` | Especificação OpenAPI 3.0 (só com Swagger habilitado) | — |
 | `GET /api/docs` | Swagger UI (só com Swagger habilitado; padrão: fora de produção) | — |
 
+## Autenticação e usuários (Fase 5)
+
+Rotas autenticadas usam `Authorization: Bearer <accessToken>`. Sem token ou com token inválido/expirado/de sessão encerrada: `401` com `WWW-Authenticate: Bearer`. Papel insuficiente: `403`. Todas as respostas destas rotas têm `Cache-Control: no-store`. CORS: origens do site, da Academy e extras.
+
+| Método e caminho | Quem | Função |
+|---|---|---|
+| `POST /api/v1/auth/register` | público | Cadastro (`name`, `email`, `cpf`, `password`, `consent: true`). Resposta idêntica exista ou não a conta (201). |
+| `POST /api/v1/auth/verify-email` | público | Confirma o e-mail (`token`, uso único). |
+| `POST /api/v1/auth/resend-verification` | público | Reenvia a confirmação (202 genérico; 1 por minuto). |
+| `POST /api/v1/auth/login` | público | `email` + `password` → `accessToken`, `refreshToken`, `user`. |
+| `POST /api/v1/auth/refresh` | público | `refreshToken` → novo par (rotação; reuso encerra a sessão). |
+| `POST /api/v1/auth/logout` | autenticado | Encerra a sessão atual. |
+| `POST /api/v1/auth/logout-all` | autenticado | Encerra todas as sessões. |
+| `POST /api/v1/auth/forgot-password` | público | Pede o e-mail de redefinição (202 genérico). |
+| `POST /api/v1/auth/reset-password` | público | `token` + `password`; encerra todas as sessões. |
+| `POST /api/v1/auth/change-password` | autenticado | `currentPassword` + `newPassword`; encerra as outras sessões. |
+| `GET /api/v1/users/me` | autenticado | Perfil (CPF mascarado). |
+| `PATCH /api/v1/users/me` | autenticado | Altera `name` e/ou `phone`. |
+| `GET /api/v1/users/me/sessions` | autenticado | Histórico das últimas 50 sessões (dispositivo, IP, datas, motivo do encerramento). |
+| `DELETE /api/v1/users/me/sessions/:id` | autenticado | Encerra uma sessão própria. |
+| `GET /api/v1/users` | ADMIN, SUPER_ADMIN | Lista paginada; filtros `q`, `role`, `status`; `sort` (`createdAt`, `name`, `email`; `-` para decrescente). |
+| `GET /api/v1/users/:id` | ADMIN, SUPER_ADMIN | Detalhe (sem CPF). |
+| `PATCH /api/v1/users/:id/status` | ADMIN, SUPER_ADMIN | `ACTIVE` ou `SUSPENDED` (ADMIN só em INSTRUCTOR/STUDENT). |
+| `PATCH /api/v1/users/:id/role` | SUPER_ADMIN | Altera o papel (não o próprio). |
+
+Limites por IP: `RATE_LIMIT_LOGIN_MAX` (login) e `RATE_LIMIT_AUTH_MAX` (demais rotas de autenticação), além do global. Esquema de segurança `bearerAuth` documentado no OpenAPI.
+
 A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um teste falha se houver rota sem documentação ou documentação de rota inexistente.
 
 ## Segurança da API
 
-- Rate limiting por IP: global e mais restrito no contato (login e recuperação de senha entram na Fase 5). **Em memória**: cada instância da API conta separado; com várias instâncias é preciso um armazenamento compartilhado (Redis). Atrás de proxy, configure `TRUST_PROXY`, senão o IP visto é o do proxy.
+- Rate limiting por IP: global e mais restrito no contato, no login e nas demais rotas de autenticação. **Em memória**: cada instância da API conta separado; com várias instâncias é preciso um armazenamento compartilhado (Redis). Atrás de proxy, configure `TRUST_PROXY`, senão o IP visto é o do proxy.
 - Helmet e CORS restrito às origens configuradas (nunca `*`, nunca credenciais).
 - Corpo JSON limitado (`BODY_LIMIT_KB`); logs em JSON sem dados pessoais (chaves como e-mail, telefone, mensagem, IP e tokens são removidas).
 - Webhooks de pagamento validados e idempotentes; nunca confiar em confirmação vinda do frontend.
@@ -92,9 +119,9 @@ A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um 
 - **CORS:** só `CORPORATE_URL`. Fora de produção, também as origens de `CORS_ALLOWED_ORIGINS`. Defina `CORPORATE_URL` com a origem exata do site (esquema, host e porta).
 - **Logs:** nunca registram nome, e-mail, telefone, mensagem nem IP (há teste que procura esses valores nos logs).
 
-## Limitações da Fase 4
+## Limitações
 
-- A camada Express (`src/app.ts`), o Prisma Client, o SMTP (Nodemailer), o Helmet e o Swagger UI **não foram executados** no desenvolvimento desta fase: o ambiente não tinha esses pacotes. Os testes de `apps/backend/test/express/` foram escritos para rodar depois do `npm install` e foram pulados.
+- (Fase 4) A camada Express (`src/app.ts`), o Prisma Client, o SMTP (Nodemailer), o Helmet e o Swagger UI **não foram executados** no desenvolvimento desta fase: o ambiente não tinha esses pacotes. Os testes de `apps/backend/test/express/` foram escritos para rodar depois do `npm install` e foram pulados.
 - Toda a lógica (configuração, roteamento, CORS, limites, erros, formato, validação, contato, OpenAPI) fica num núcleo independente do Express e **é testada**.
 - Limite de requisições em memória (por instância).
-- Sem autenticação: nenhuma rota exige login ainda (Fase 5). As rotas existentes são públicas por natureza.
+- Fase 5: o Argon2 (pacote `argon2`) e os repositórios Prisma de autenticação **não foram executados**; veja [`AUTHENTICATION.md`](AUTHENTICATION.md#o-que-não-foi-verificado). As funções SQL de autenticação foram testadas num PostgreSQL real.

@@ -8,7 +8,7 @@ Cada fase só começa após autorização explícita. Ao final de cada fase: tes
 | 2 | Identidade visual, logotipos e design system | Concluída |
 | 3 | Site institucional ZinidTech | Concluída, aguardando revisão (falta conteúdo da empresa; a API de contato existe desde a Fase 4, mas o site ainda não foi testado contra ela) |
 | 4 | Backend e banco de dados | Concluída em parte, aguardando revisão: banco e núcleo da API testados; Express, Prisma Client, SMTP e Docker ainda não executados (ver `docs/API.md`) |
-| 5 | Autenticação e usuários | Pendente |
+| 5 | Autenticação e usuários | Concluída em parte, aguardando revisão: lógica, JWT, rotação de tokens, RBAC e funções SQL testados; Argon2 real, repositórios Prisma, Express e SMTP ainda não executados (ver `docs/AUTHENTICATION.md`). Faltam a política de privacidade (texto da empresa) e as telas da Academy (Fase 10) |
 | 6 | Cursos, módulos, aulas e progresso | Pendente |
 | 7 | Avaliações | Pendente |
 | 8 | Pagamentos e matrículas | Pendente |

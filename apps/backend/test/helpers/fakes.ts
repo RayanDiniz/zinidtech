@@ -4,6 +4,9 @@ import type { ApiRequest, ApiResponse } from '../../src/http/types.ts';
 import { silentLogger, type Logger } from '../../src/logger.ts';
 import type { ContactRepository, HealthRepository, MailMessage, Mailer, NewContactMessage, PublicService, ServiceRepository, SettingsRepository } from '../../src/ports.ts';
 import { buildRoutes } from '../../src/routes.ts';
+import { createAuthenticator } from '../../src/modules/auth/service.ts';
+import { CpfProtector } from '../../src/security/cpf-protection.ts';
+import { FakeAudit, FakeAuthRepo, FakeHasher } from './auth-fakes.ts';
 
 export const SERVICES: PublicService[] = [
   { slug: 'desenvolvimento-de-sistemas', name: 'Desenvolvimento de sistemas', summary: 'Resumo A', description: ['p1'], benefits: ['b1'], applications: ['a1'], order: 1 },
@@ -63,7 +66,7 @@ export const baseConfig: Pick<Config, 'corporateOrigin' | 'academyOrigin' | 'ext
   corporateOrigin: 'https://zinidtech.com.br',
   academyOrigin: 'https://cursos.zinidtech.com.br',
   extraOrigins: ['http://localhost:5173'],
-  rateLimit: { windowMs: 60_000, globalMax: 100, contactMax: 3 },
+  rateLimit: { windowMs: 60_000, globalMax: 100, contactMax: 3, loginMax: 1000, authMax: 1000 },
 };
 
 export interface Harness {
@@ -73,6 +76,11 @@ export interface Harness {
   mailer: FakeMailer;
   services: FakeServices;
   health: FakeHealth;
+  authRepo: FakeAuthRepo;
+  audit: FakeAudit;
+  hasher: FakeHasher;
+  /** Aguarda os envios de e-mail feitos em segundo plano. */
+  flush(): Promise<void>;
   logs: { event: string; fields: Record<string, unknown> }[];
   clock: { t: number };
   call(method: string, path: string, opts?: Partial<ApiRequest>): Promise<ApiResponse>;
@@ -93,7 +101,39 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const services = new FakeServices();
   const health = new FakeHealth();
   const config = { ...baseConfig, ...over.config };
+  const authRepo = new FakeAuthRepo(clock);
+  const audit = new FakeAudit();
+  const hasher = new FakeHasher();
+  const cpf = new CpfProtector({ encryptionKeyBase64: Buffer.alloc(32, 1).toString('base64'), hashKeyBase64: Buffer.alloc(32, 2).toString('base64') });
+  const pending: Promise<unknown>[] = [];
+  const authDeps = {
+    auth: authRepo,
+    audit,
+    hasher,
+    cpf,
+    mailer: over.mailer === false ? null : mailer,
+    mailFrom: 'ZinidTech <nao-responda@zinidtech.com.br>',
+    settings: {
+      accessSecret: 'a'.repeat(40),
+      tokenSecret: 'b'.repeat(40),
+      accessTtlSeconds: 900,
+      refreshTtlSeconds: 30 * 86400,
+      emailVerificationTtlSeconds: 86400,
+      passwordResetTtlSeconds: 1800,
+      maxFailedLogins: 3,
+      lockMinutes: 15,
+      issuer: 'zinidtech-api',
+      audience: 'zinidtech-clients',
+      frontendUrl: 'https://cursos.zinidtech.com.br',
+      privacyPolicyVersion: null,
+    },
+    now: () => new Date(clock.t),
+    log,
+    background: (w: Promise<unknown>) => void pending.push(w),
+  };
   const { routes, openapi } = buildRoutes({
+    auth: authDeps,
+    users: { auth: authRepo, users: authRepo, audit, cpf, log },
     contact: {
       contacts,
       services,
@@ -112,12 +152,13 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
     version: '0.1.0',
     serverUrl: '/',
   });
-  const core = createCore({ config, routes, log, now: () => clock.t });
+  const core = createCore({ config, routes, log, now: () => clock.t, authenticate: createAuthenticator(authDeps) });
   let n = 0;
   const call = (method: string, path: string, opts: Partial<ApiRequest> = {}): Promise<ApiResponse> =>
     core.handle({ method, path, query: {}, headers: {}, body: undefined, ip: '203.0.113.7', requestId: `req-${++n}`, ...opts });
   return {
-    core, openapi, contacts, mailer, services, health, logs, clock, call,
+    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, audit, hasher,
+    flush: async () => void (await Promise.allSettled(pending.splice(0))),
     post: (body, opts = {}) => call('POST', '/api/v1/contact', { headers: { 'content-type': 'application/json', origin: 'https://zinidtech.com.br' }, body, ...opts }),
   };
 }

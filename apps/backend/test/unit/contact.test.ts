@@ -113,7 +113,7 @@ describe('POST /api/v1/contact', () => {
   });
 
   it('exige application/json (415) e objeto JSON (400)', async () => {
-    const h = harness({ config: { rateLimit: { windowMs: 60_000, globalMax: 100, contactMax: 50 } } });
+    const h = harness({ config: { rateLimit: { windowMs: 60_000, globalMax: 100, contactMax: 50, loginMax: 1000, authMax: 1000 } } });
     const wrongType = await h.call('POST', '/api/v1/contact', { headers: { 'content-type': 'text/plain' }, body: 'x' });
     assert.equal(wrongType.status, 415);
     for (const body of [undefined, null, [], 'texto', 5]) {

@@ -21,6 +21,7 @@ RUN if [ -f package-lock.json ]; then npm ci --workspace @zinidtech/backend --in
 
 COPY apps/backend/prisma apps/backend/prisma
 COPY apps/backend/src apps/backend/src
+COPY apps/backend/scripts apps/backend/scripts
 RUN npx prisma generate --schema apps/backend/prisma/schema.prisma
 
 # Processo sem privilégios de administrador.

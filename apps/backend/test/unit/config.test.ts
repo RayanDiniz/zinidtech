@@ -2,7 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { ConfigError, loadConfig } from '../../src/config.ts';
 
-const base = { DATABASE_URL: 'postgresql://u:senha-secreta@localhost:5432/db' };
+export const authEnv = {
+  JWT_ACCESS_SECRET: 'a'.repeat(40),
+  JWT_REFRESH_SECRET: 'b'.repeat(40),
+  CPF_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString('base64'),
+  CPF_HASH_KEY: Buffer.alloc(32, 2).toString('base64'),
+};
+const base = { DATABASE_URL: 'postgresql://u:senha-secreta@localhost:5432/db', ...authEnv };
 
 describe('loadConfig', () => {
   it('aplica padrões seguros', () => {
@@ -62,5 +68,33 @@ describe('loadConfig', () => {
     assert.throws(() => loadConfig({ ...base, API_PORT: '70000' }), /API_PORT/);
     assert.throws(() => loadConfig({ ...base, RATE_LIMIT_CONTACT_MAX: '0' }), /RATE_LIMIT_CONTACT_MAX/);
     assert.equal(loadConfig({ ...base, API_PORT: '8080' }).port, 8080);
+  });
+  describe('autenticação (Fase 5)', () => {
+    it('lê padrões seguros e expõe config.auth', () => {
+      const c = loadConfig(base);
+      assert.equal(c.auth.accessTtlSeconds, 900);
+      assert.equal(c.auth.refreshTtlSeconds, 30 * 86400);
+      assert.equal(c.auth.maxFailedLogins, 5);
+      assert.equal(c.auth.lockMinutes, 15);
+      assert.equal(c.rateLimit.loginMax, 10);
+    });
+    it('exige segredos e chaves, sem ecoar valores', () => {
+      assert.throws(() => loadConfig({ DATABASE_URL: base.DATABASE_URL }), /JWT_ACCESS_SECRET/);
+      assert.throws(() => loadConfig({ ...base, JWT_ACCESS_SECRET: 'curto' }), /JWT_ACCESS_SECRET/);
+      try {
+        loadConfig({ ...base, JWT_ACCESS_SECRET: 'segredo-curto-vazar' });
+        assert.fail('deveria lançar');
+      } catch (e) {
+        assert.ok(e instanceof ConfigError);
+        assert.ok(!e.message.includes('segredo-curto-vazar'));
+      }
+    });
+    it('recusa segredos iguais, TTL inválido, token de acesso longo e chaves de CPF inválidas', () => {
+      assert.throws(() => loadConfig({ ...base, JWT_REFRESH_SECRET: base.JWT_ACCESS_SECRET }), /diferentes/);
+      assert.throws(() => loadConfig({ ...base, JWT_ACCESS_TTL: 'abc' }), /JWT_ACCESS_TTL/);
+      assert.throws(() => loadConfig({ ...base, JWT_ACCESS_TTL: '2h' }), /no máximo 1h/);
+      assert.throws(() => loadConfig({ ...base, CPF_ENCRYPTION_KEY: Buffer.alloc(16, 1).toString('base64') }), /CPF_ENCRYPTION_KEY/);
+      assert.throws(() => loadConfig({ ...base, AUTH_MAX_FAILED_LOGINS: '1' }), /AUTH_MAX_FAILED_LOGINS/);
+    });
   });
 });

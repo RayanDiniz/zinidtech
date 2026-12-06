@@ -2,21 +2,23 @@
 
 API REST centralizada (`api.zinidtech.com.br`), compartilhada pelo site institucional e pela Academy.
 
-**Estado (Fase 4):** base da API e banco de dados. Implementados: configuração, formato de resposta e erros, CORS, limite de requisições, paginação, OpenAPI/Swagger, saúde, leitura pública do site institucional e contato. **Não existem ainda:** autenticação e todos os domínios de negócio (usuários, cursos, matrículas, provas, pedidos, pagamentos, certificados, admin).
+**Estado (Fase 5):** base da API, banco de dados, **autenticação e usuários**. Implementados: configuração, formato de resposta e erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro, confirmação de e-mail, login, refresh com rotação, logout, recuperação e troca de senha, perfil, histórico de sessões, RBAC e administração de usuários. **Não existem ainda:** cursos, matrículas, provas, pedidos, pagamentos, certificados e painel admin.
 
-**Stack:** Node.js 22.18+ (executa TypeScript direto), Express 5, Prisma 6, PostgreSQL 16, Zod, Helmet, Nodemailer, Swagger UI.
+**Stack:** Node.js 22.18+ (executa TypeScript direto), Express 5, Prisma 6, PostgreSQL 16, Zod, Argon2, Helmet, Nodemailer, Swagger UI.
 
 ## O que foi e o que não foi executado
 
 | Parte | Situação |
 |---|---|
-| Banco (migração SQL em PostgreSQL 16 real, 49 testes de integridade) | testado |
+| Banco (migrações SQL em PostgreSQL 16 real: 49 testes de integridade + 19 de autenticação, incluindo corridas entre conexões) | testado |
 | Paridade `schema.prisma` x banco (leitor próprio) | testada |
-| Núcleo da API: config, rotas, CORS, limites, erros, contato, OpenAPI (71 testes) | testado |
+| Núcleo da API: config, rotas, CORS, limites, erros, contato, OpenAPI | testado |
+| Autenticação e usuários: JWT, rotação de refresh, bloqueio, recuperação de senha, RBAC, CPF protegido (20 testes de primitivas + 39 de fluxos) | testado (com repositório em memória e hasher falso) |
 | Regras do contato idênticas às do navegador | testado (comparação direta com `validation.js`) |
 | Checagem de tipos | passou, **com stubs** no lugar de Express, Helmet, Swagger UI, Nodemailer e Prisma Client (não instalados no ambiente) |
 | Camada Express (`src/app.ts`) e seus testes (`test/express/`) | **não executados** |
-| Prisma Client / repositórios (`src/infra/prisma`) | **não executados** (conferidos só contra o `schema.prisma`) |
+| Prisma Client / repositórios (`src/infra/prisma`, inclusive `auth-repositories.ts`) | **não executados** (conferidos só contra o `schema.prisma`; as funções SQL que eles chamam foram testadas) |
+| Argon2id real (`src/infra/argon2-hasher.ts`) e script `create-admin` | **não executados** (pacote `argon2` não instalado no ambiente) |
 | `prisma validate` / `generate` / `migrate deploy` | **não executados** |
 | Envio de e-mail (SMTP) | **não executado** |
 | `Dockerfile` e perfil `api` do compose | **não construídos**; o `docker-compose.yml` foi só validado sintaticamente |
@@ -31,6 +33,7 @@ npm run db:migrate:deploy -w @zinidtech/backend
 npm run backend:dev                           # http://localhost:3000, Swagger em /api/docs
 npm run backend:test
 npm run backend:typecheck
+ADMIN_NAME=... ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run create-admin -w @zinidtech/backend   # primeiro SUPER_ADMIN
 ```
 
 Testes de banco precisam de `psql` e de um PostgreSQL acessível por `PGHOST`/`PGPORT`/`PGUSER` (ver `docs/INSTALLATION.md`); sem isso são pulados e o relatório diz que foram pulados.
@@ -40,11 +43,11 @@ Testes de banco precisam de `psql` e de um PostgreSQL acessível por `PGHOST`/`P
 O servidor (`dev`/`start`) lê o `.env` da raiz do monorepositório. O **CLI do Prisma não**: exporte `DATABASE_URL` no terminal (ou use `apps/backend/.env`) antes de `prisma:validate`, `prisma:generate` e `db:migrate:deploy`.
 
 
-Ver `.env.example` (seção Backend e E-mail). Obrigatória: `DATABASE_URL`. Com `SMTP_HOST` definido, `CONTACT_TO` também é obrigatório. A API se recusa a iniciar com configuração inválida.
+Ver `.env.example` (seção Backend e E-mail). Obrigatórias: `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CPF_ENCRYPTION_KEY` e `CPF_HASH_KEY` (ver [`docs/AUTHENTICATION.md`](../../docs/AUTHENTICATION.md)). Com `SMTP_HOST` definido, `CONTACT_TO` também é obrigatório. A API se recusa a iniciar com configuração inválida.
 
 ## Estrutura
 
-Ver a seção "Backend (Fase 4)" em [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Endpoints em [`docs/API.md`](../../docs/API.md); banco em [`docs/DATABASE.md`](../../docs/DATABASE.md).
+Ver a seção "Backend" em [`docs/ARCHITECTURE.md`](../../docs/ARCHITECTURE.md). Endpoints em [`docs/API.md`](../../docs/API.md); banco em [`docs/DATABASE.md`](../../docs/DATABASE.md).
 
 ## Como acrescentar uma rota
 

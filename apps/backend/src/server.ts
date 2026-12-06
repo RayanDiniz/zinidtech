@@ -3,6 +3,10 @@ import { createCore } from './http/core.ts';
 import { createApp } from './app.ts';
 import { createSmtpMailer } from './infra/mail/smtp-mailer.ts';
 import { createPrisma } from './infra/prisma/client.ts';
+import { createArgon2Hasher } from './infra/argon2-hasher.ts';
+import { createAuditLog, createAuthRepository, createUserRepository } from './infra/prisma/auth-repositories.ts';
+import { CpfProtector } from './security/cpf-protection.ts';
+import { createAuthenticator } from './modules/auth/service.ts';
 import { createContactRepository, createHealthRepository, createServiceRepository, createSettingsRepository } from './infra/prisma/repositories.ts';
 import { createLogger } from './logger.ts';
 import { buildRoutes } from './routes.ts';
@@ -27,11 +31,33 @@ async function main(): Promise<void> {
   const settings = createSettingsRepository(prisma);
   const now = (): number => Date.now();
 
+  const mailer = config.smtp === null ? null : createSmtpMailer(config.smtp);
+  const authRepo = createAuthRepository(prisma);
+  const audit = createAuditLog(prisma);
+  const cpf = new CpfProtector({ encryptionKeyBase64: config.auth.cpfEncryptionKey, hashKeyBase64: config.auth.cpfHashKey });
+  const authDeps = {
+    auth: authRepo,
+    audit,
+    hasher: createArgon2Hasher(),
+    cpf,
+    mailer,
+    mailFrom: config.mailFrom,
+    settings: config.auth,
+    now: () => new Date(),
+    log,
+    // Envio de e-mail sem esperar; falhas já são tratadas (e logadas) dentro do serviço.
+    background: (work: Promise<unknown>) => {
+      work.catch(() => undefined);
+    },
+  };
+
   const { routes, openapi } = buildRoutes({
+    auth: authDeps,
+    users: { auth: authRepo, users: createUserRepository(prisma), audit, cpf, log },
     contact: {
       contacts: createContactRepository(prisma),
       services,
-      mailer: config.smtp === null ? null : createSmtpMailer(config.smtp),
+      mailer,
       mail: { from: config.mailFrom, to: config.contactTo },
       minFillMs: config.antispam.minFillMs,
       now: () => new Date(),
@@ -47,7 +73,7 @@ async function main(): Promise<void> {
     serverUrl: '/',
   });
 
-  const core = createCore({ config, routes, log });
+  const core = createCore({ config, routes, log, authenticate: createAuthenticator(authDeps) });
   const app = createApp({ core, config, openapi, log });
   const server = app.listen(config.port, () => log.info('server.listening', { port: config.port, env: config.env }));
 

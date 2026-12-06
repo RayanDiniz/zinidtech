@@ -2,6 +2,11 @@
 export type ErrorCode =
   | 'BAD_REQUEST'
   | 'VALIDATION_ERROR'
+  | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
+  | 'INVALID_CREDENTIALS'
+  | 'EMAIL_NOT_VERIFIED'
+  | 'INVALID_TOKEN'
   | 'NOT_FOUND'
   | 'METHOD_NOT_ALLOWED'
   | 'UNSUPPORTED_MEDIA_TYPE'
@@ -34,6 +39,9 @@ export class AppError extends Error {
 }
 
 export const badRequest = (message = 'Requisição inválida.'): AppError => new AppError(400, 'BAD_REQUEST', message);
+export const unauthorized = (message = 'Autenticação necessária.', code: 'UNAUTHORIZED' | 'INVALID_CREDENTIALS' = 'UNAUTHORIZED'): AppError =>
+  new AppError(401, code, message, { headers: { 'WWW-Authenticate': 'Bearer' } });
+export const forbidden = (message = 'Você não tem permissão para esta ação.'): AppError => new AppError(403, 'FORBIDDEN', message);
 export const notFound = (message = 'Recurso não encontrado.'): AppError => new AppError(404, 'NOT_FOUND', message);
 export const validationError = (errors: Record<string, string>): AppError =>
   new AppError(422, 'VALIDATION_ERROR', 'Dados inválidos. Corrija os campos indicados.', { details: errors });

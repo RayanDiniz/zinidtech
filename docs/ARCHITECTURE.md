@@ -80,7 +80,7 @@ A definir com o responsável pelo projeto (não assumidos):
 - Hospedagem de produção (VPS, PaaS ou outra).
 - Dados empresariais e conta PJ para recebimentos.
 
-## Backend (Fase 4)
+## Backend (Fases 4 e 5)
 
 Estrutura de `apps/backend`:
 
@@ -88,8 +88,10 @@ Estrutura de `apps/backend`:
 prisma/            schema.prisma e migrations SQL (fonte de verdade do banco)
 src/http/          núcleo independente do Express: despacho de rotas, CORS, limite de taxa,
                    envelope de resposta, erros, paginação
-src/modules/       contact, site, health: rotas, regras e serviços
-src/infra/         ligações com o mundo externo: Prisma (repositórios) e SMTP (Nodemailer)
+src/modules/       contact, site, health, auth, users: rotas, regras e serviços
+src/security/      JWT, tokens opacos, CPF (validação, cifragem, índice cego), política de senha, RBAC
+scripts/           create-admin (criação do primeiro administrador)
+src/infra/         ligações com o mundo externo: Prisma (repositórios), Argon2 e SMTP (Nodemailer)
 src/ports.ts       interfaces que a lógica usa (repositórios, e-mail, saúde)
 src/openapi.ts     especificação gerada da tabela de rotas (src/routes.ts)
 src/app.ts         adaptador Express (helmet, JSON, Swagger UI); só traduz entrada e saída
@@ -103,4 +105,5 @@ Decisões:
 - **CORS, limite de requisições, erros e formato de resposta** são implementados no núcleo, não espalhados em middlewares.
 - **Configuração por variáveis de ambiente validadas com Zod** na inicialização; o processo recusa subir com configuração inválida e nunca imprime valores (senhas) na mensagem de erro.
 - Logs em JSON sem dados pessoais.
+- **Autenticação (Fase 5):** o núcleo recebe um `Authenticator` (porta) e aplica Bearer + papel por rota; o token de acesso é validado **e** a sessão consultada no banco, e o papel vem do banco, não do token. As operações que precisam ser atômicas (rotação de refresh token com detecção de reuso, uso único de tokens de e-mail, bloqueio de conta) são funções PL/pgSQL, testadas num PostgreSQL real, chamadas pelo Prisma via `$queryRaw`. Ver [`AUTHENTICATION.md`](AUTHENTICATION.md).
 - Node executa o TypeScript diretamente (Node 22.18+), como no site institucional; não há etapa de compilação. A imagem Docker segue o mesmo caminho.

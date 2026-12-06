@@ -1,6 +1,6 @@
 # Instalação (ambiente de desenvolvimento)
 
-Estão implementados a infraestrutura local, o site institucional (Fase 3) e a base da API com o banco (Fase 4). A Academy e os demais domínios da API ainda não existem.
+Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4) e a autenticação (Fase 5). A Academy e os demais domínios da API ainda não existem.
 
 ## Requisitos
 
@@ -38,9 +38,20 @@ npm test
 
 Variáveis e detalhes em [`apps/corporate-web/README.md`](../apps/corporate-web/README.md).
 
-## API e banco de dados (Fase 4)
+## API e banco de dados (Fases 4 e 5)
 
 Requer a infraestrutura acima rodando (PostgreSQL).
+
+**Antes de subir a API**, gere os segredos de autenticação e coloque no `.env` (a API recusa subir sem eles; ver `.env.example`):
+
+```bash
+node -e "console.log('JWT_ACCESS_SECRET='+require('crypto').randomBytes(48).toString('base64url'))"
+node -e "console.log('JWT_REFRESH_SECRET='+require('crypto').randomBytes(48).toString('base64url'))"
+node -e "console.log('CPF_ENCRYPTION_KEY='+require('crypto').randomBytes(32).toString('base64'))"
+node -e "console.log('CPF_HASH_KEY='+require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Guarde cópia segura da `CPF_ENCRYPTION_KEY` (sem ela os CPFs gravados não podem ser lidos). Depois de migrar, crie o primeiro administrador: `ADMIN_NAME="..." ADMIN_EMAIL=... ADMIN_PASSWORD='...' npm run create-admin -w @zinidtech/backend`.
 
 ```bash
 # na raiz do repositório
@@ -58,7 +69,7 @@ Pelo Docker (perfil `api`, migra e sobe a API): `npm run docker:api`.
 
 Testes de banco: exigem um PostgreSQL acessível pelas variáveis padrão `PGHOST`, `PGPORT`, `PGUSER` (e `PGPASSWORD`), com permissão de criar bancos temporários, e o cliente `psql` no PATH. Por exemplo, com o PostgreSQL do `docker compose up`: `PGHOST=127.0.0.1 PGPORT=5432 PGUSER=zinidtech PGPASSWORD=<sua senha> npm run backend:test`. Sem isso, os testes de banco são **pulados** (e aparecem como pulados no relatório).
 
-**Primeira execução:** a Fase 4 foi escrita sem acesso à rede, então `npm install`, `prisma generate`, `prisma validate`, os testes da camada Express e o `docker build` **nunca rodaram**. Rode nesta ordem e relate o primeiro erro que aparecer: `npm install`, `npm run prisma:validate -w @zinidtech/backend`, `npm run prisma:generate -w @zinidtech/backend`, `npm run backend:typecheck`, `npm run backend:test`. Versione o `package-lock.json` gerado.
+**Primeira execução:** as Fases 4 e 5 foram escritas sem acesso à rede, então `npm install` (inclusive o pacote nativo `argon2`), `prisma generate`, `prisma validate`, os testes da camada Express e o `docker build` **nunca rodaram**. Rode nesta ordem e relate o primeiro erro que aparecer: `npm install`, `npm run prisma:validate -w @zinidtech/backend`, `npm run prisma:generate -w @zinidtech/backend`, `npm run backend:typecheck`, `npm run backend:test`. Versione o `package-lock.json` gerado.
 
 Detalhes em [`apps/backend/README.md`](../apps/backend/README.md).
 

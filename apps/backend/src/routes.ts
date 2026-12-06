@@ -3,12 +3,18 @@ import { buildOpenApi } from './openapi.ts';
 import { ok } from './http/envelope.ts';
 import { contactRoutes } from './modules/contact/handlers.ts';
 import type { ContactDeps } from './modules/contact/service.ts';
+import { authRoutes } from './modules/auth/handlers.ts';
+import type { AuthDeps } from './modules/auth/service.ts';
+import { usersRoutes } from './modules/users/handlers.ts';
+import type { UsersDeps } from './modules/users/service.ts';
 import { healthRoutes } from './modules/health/handlers.ts';
 import { siteRoutes } from './modules/site/handlers.ts';
 import type { HealthRepository, ServiceRepository, SettingsRepository } from './ports.ts';
 
 export interface RouteDeps {
   contact: ContactDeps;
+  auth: AuthDeps;
+  users: UsersDeps;
   services: ServiceRepository;
   settings: SettingsRepository;
   health: HealthRepository;
@@ -21,13 +27,15 @@ export interface RouteDeps {
 
 /**
  * Tabela única de rotas. A documentação OpenAPI nasce desta tabela.
- * Só entram rotas realmente implementadas (domínios futuros — auth, cursos, pagamentos... — não aparecem aqui).
+ * Só entram rotas realmente implementadas (domínios futuros — cursos, pagamentos... — não aparecem aqui).
  */
 export function buildRoutes(deps: RouteDeps): { routes: Route[]; openapi: Record<string, unknown> } {
   const routes: Route[] = [
     ...healthRoutes({ health: deps.health, startedAt: deps.startedAt, now: deps.now }),
     ...siteRoutes({ services: deps.services, settings: deps.settings }),
     ...contactRoutes(deps.contact),
+    ...authRoutes(deps.auth),
+    ...usersRoutes(deps.users),
   ];
   let openapi: Record<string, unknown> = {};
   if (deps.swaggerEnabled) {

@@ -4,6 +4,7 @@ import { createTestDb, postgresAvailable, type TestDb } from './helpers.ts';
 import { fixtures } from './fixtures.ts';
 
 const available = postgresAvailable();
+const HASH_A = 'a'.repeat(64);
 const skip = available ? false : 'PostgreSQL indisponível (defina PGHOST/PGPORT/PGUSER); testes de banco não executados';
 
 describe('banco: constraints e integridade', { skip }, () => {
@@ -29,10 +30,10 @@ describe('banco: constraints e integridade', { skip }, () => {
   }
 
   describe('estrutura', () => {
-    it('cria as 28 tabelas esperadas (27 do plano + role_permissions)', () => {
+    it('cria as 29 tabelas esperadas (27 do plano + role_permissions + auth_tokens)', () => {
       const names = db.rows(`select table_name from information_schema.tables where table_schema='public' order by 1`).map((r) => r[0]);
       assert.deepEqual(names, [
-        'audit_logs', 'categories', 'certificate_events', 'certificates', 'company_services', 'company_settings',
+        'audit_logs', 'auth_tokens', 'categories', 'certificate_events', 'certificates', 'company_services', 'company_settings',
         'contact_messages', 'course_modules', 'courses', 'enrollments', 'exam_answers', 'exam_attempts',
         'exam_options', 'exam_questions', 'exams', 'instructors', 'lesson_attachments', 'lesson_progress',
         'lessons', 'order_items', 'orders', 'payment_webhook_events', 'payments', 'permissions',
@@ -86,11 +87,11 @@ describe('banco: constraints e integridade', { skip }, () => {
       rejects(`insert into users (role_id, name, email) values ('${fx.roleId()}', 'Fulano', 'B@Example.com')`, 'users_email_lower_check');
     });
 
-    it('cpf é único, mas vários usuários podem ficar sem cpf', () => {
-      fx.user({ cpf: 'cpf-protegido-1' });
+    it('cpf (índice cego) é único, mas vários usuários podem ficar sem cpf', () => {
+      fx.user({ cpf: HASH_A });
       fx.user();
       fx.user();
-      rejects(`insert into users (role_id, name, email, cpf) values ('${fx.roleId()}', 'Fulano', 'c1@example.com', 'cpf-protegido-1')`, 'users_cpf_key');
+      rejects(`insert into users (role_id, name, email, cpf_hash, cpf_encrypted) values ('${fx.roleId()}', 'Fulano', 'c1@example.com', '${HASH_A}', 'v1.x')`, 'users_cpf_hash_key');
     });
 
     it('deleted_at e status DELETED andam juntos', () => {

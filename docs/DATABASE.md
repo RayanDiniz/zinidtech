@@ -1,6 +1,6 @@
 # Modelagem inicial do banco de dados
 
-PostgreSQL 16 com Prisma. **Estado (Fase 4):** a primeira migração e o `schema.prisma` existem (ver [Implementação](#implementação-fase-4)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
+PostgreSQL 16 com Prisma. **Estado (Fase 5):** a primeira migração (Fase 4) e a migração de autenticação `20260102000000_auth` (Fase 5) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4) e [Autenticação (Fase 5)](#autenticação-fase-5)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
 
 ## Separação lógica
 
@@ -82,7 +82,7 @@ As 27 do plano mais `role_permissions` (a relação N—N entre papéis e permis
 ### Decisões desta fase
 
 - `audit_logs.actor_user_id` **não tem chave estrangeira**: a trilha é imutável e precisa sobreviver à remoção do usuário (descoberto em teste: com FK `ON DELETE SET NULL`, o gatilho de imutabilidade bloqueava a exclusão do usuário).
-- `users.cpf` guarda o valor que a Fase 5 definir (protegido). **Nenhuma proteção é aplicada ainda**; não grave CPF real antes da Fase 5.
+- (Fase 4, substituído na Fase 5) `users.cpf` foi renomeado para `cpf_hash`; ver [Autenticação (Fase 5)](#autenticação-fase-5).
 - `users`: exclusão lógica (`status = DELETED` e `deleted_at` andam juntos).
 - `contact_messages.service_slug` guarda o slug (ou `geral`) **sem FK**: o serviço pode ser despublicado depois e o registro do contato deve permanecer.
 - `company_services` espelha o formato do JSON do site (`description`, `benefits`, `applications` são listas JSON). O slug `geral` é reservado.
@@ -101,3 +101,20 @@ Contra um **PostgreSQL 16.15 real** (testes em `apps/backend/test/db/`): todas a
 - **Cuidado com `prisma migrate dev`:** ele compara o banco com o `schema.prisma` e pode propor remover os índices parciais, `CHECK`s e gatilhos que só existem no SQL. Nunca aceite uma migração gerada que apague essas estruturas. O fluxo seguro é criar novas pastas em `prisma/migrations/` escrevendo o SQL à mão e aplicar com `migrate deploy`. Esse comportamento não foi testado aqui.
 - Desempenho com volume real de dados.
 - Rotina de backup e restauração (Fase 12).
+
+## Autenticação (Fase 5)
+
+Migração `20260102000000_auth`. Testada num PostgreSQL 16 real (`test/db/auth.test.ts`, 19 testes) e conferida contra o `schema.prisma` pelos testes de paridade.
+
+| Mudança | Detalhe |
+|---|---|
+| `users.cpf` → `users.cpf_hash` | HMAC-SHA256 (64 hex minúsculos) do CPF: índice cego, único. O CPF em claro nunca é gravado. |
+| `users.cpf_encrypted` | CPF cifrado (AES-256-GCM, formato `v1.…`). `cpf_hash` e `cpf_encrypted` andam juntos (ambos nulos ou ambos preenchidos). |
+| `users`: `failed_login_count`, `locked_until`, `password_changed_at`, `privacy_consent_at`, `privacy_policy_version` | Bloqueio de conta e consentimento (LGPD). |
+| `user_sessions`: `last_used_at`, `revoked_reason` | Motivo restrito a uma lista (LOGOUT, LOGOUT_ALL, ROTATED, REUSE_DETECTED, PASSWORD_CHANGED, PASSWORD_RESET, ADMIN, USER_INACTIVE, SESSION_REVOKED); `revoked_at` e `revoked_reason` andam juntos. |
+| Tabela `auth_tokens` | Tokens de confirmação de e-mail e de redefinição de senha: só o hash (único), tipo, validade posterior à criação, `used_at` (uso único). |
+| Funções PL/pgSQL | `auth_issue_token` (invalida os anteriores do mesmo tipo), `auth_consume_token` (uso único atômico), `auth_rotate_session` (rotação com `FOR UPDATE` e detecção de reuso), `auth_revoke_user_sessions`, `auth_register_failed_login` (bloqueio). |
+
+A tabela `permissions` continua **vazia**: a autorização usa apenas os quatro papéis (RBAC por papel). Permissões finas só serão criadas se alguma fase futura exigir; nada foi inventado.
+
+Total de tabelas: 29. `prisma validate`, `generate` e `migrate deploy` continuam **não executados** (ver "O que NÃO foi verificado" acima).

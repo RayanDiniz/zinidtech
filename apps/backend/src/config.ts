@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { toOrigin } from './http/cors.ts';
+import { CpfProtector } from './security/cpf-protection.ts';
+import { parseDuration } from './security/duration.ts';
 import type { LogLevel } from './logger.ts';
 
 export class ConfigError extends Error {
@@ -42,6 +44,21 @@ const envSchema = z.object({
   RATE_LIMIT_WINDOW_MS: withDefault(z.coerce.number().int().min(1000), 900_000),
   RATE_LIMIT_GLOBAL_MAX: withDefault(z.coerce.number().int().min(1), 300),
   RATE_LIMIT_CONTACT_MAX: withDefault(z.coerce.number().int().min(1), 5),
+  RATE_LIMIT_LOGIN_MAX: withDefault(z.coerce.number().int().min(1), 10),
+  RATE_LIMIT_AUTH_MAX: withDefault(z.coerce.number().int().min(1), 10),
+
+  // Autenticação (Fase 5). Segredos: gere valores aleatórios (ver .env.example).
+  JWT_ACCESS_SECRET: z.string({ required_error: 'obrigatória' }).min(32, 'deve ter ao menos 32 caracteres'),
+  JWT_REFRESH_SECRET: z.string({ required_error: 'obrigatória' }).min(32, 'deve ter ao menos 32 caracteres'),
+  JWT_ACCESS_TTL: withDefault(z.string(), '15m'),
+  JWT_REFRESH_TTL: withDefault(z.string(), '30d'),
+  EMAIL_VERIFICATION_TTL: withDefault(z.string(), '24h'),
+  PASSWORD_RESET_TTL: withDefault(z.string(), '30m'),
+  AUTH_MAX_FAILED_LOGINS: withDefault(z.coerce.number().int().min(3).max(20), 5),
+  AUTH_LOCK_MINUTES: withDefault(z.coerce.number().int().min(1).max(1440), 15),
+  CPF_ENCRYPTION_KEY: z.string({ required_error: 'obrigatória' }),
+  CPF_HASH_KEY: z.string({ required_error: 'obrigatória' }),
+  PRIVACY_POLICY_VERSION: opt(z.string().min(1).max(40)),
   ANTISPAM_MIN_FILL_MS: withDefault(z.coerce.number().int().min(0).max(60_000), 2000),
 });
 
@@ -60,8 +77,26 @@ export interface Config {
   smtp: { host: string; port: number; secure: boolean; user?: string; password?: string } | null;
   mailFrom: string;
   contactTo: string | null;
-  rateLimit: { windowMs: number; globalMax: number; contactMax: number };
+  rateLimit: { windowMs: number; globalMax: number; contactMax: number; loginMax: number; authMax: number };
   antispam: { minFillMs: number };
+  auth: {
+    accessSecret: string;
+    /** Também é a chave (HMAC) dos hashes de refresh token e dos tokens de e-mail/senha. */
+    tokenSecret: string;
+    accessTtlSeconds: number;
+    refreshTtlSeconds: number;
+    emailVerificationTtlSeconds: number;
+    passwordResetTtlSeconds: number;
+    maxFailedLogins: number;
+    lockMinutes: number;
+    issuer: string;
+    audience: string;
+    /** Endereço do frontend (Academy), usado nos links enviados por e-mail. */
+    frontendUrl: string;
+    cpfEncryptionKey: string;
+    cpfHashKey: string;
+    privacyPolicyVersion: string | null;
+  };
 }
 
 export function loadConfig(env: Record<string, string | undefined>): Config {
@@ -87,6 +122,23 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     const origin = toOrigin(raw);
     if (origin === null) problems.push('CORS_ALLOWED_ORIGINS: contém uma origem inválida (use http(s)://host[:porta])');
     else extraOrigins.push(origin);
+  }
+
+  const ttl = (name: string, value: string): number => {
+    const seconds = parseDuration(value);
+    if (seconds === null) problems.push(`${name}: formato inválido (use número + s, m, h ou d; ex.: 15m)`);
+    return seconds ?? 0;
+  };
+  const accessTtl = ttl('JWT_ACCESS_TTL', e.JWT_ACCESS_TTL);
+  const refreshTtl = ttl('JWT_REFRESH_TTL', e.JWT_REFRESH_TTL);
+  const verifyTtl = ttl('EMAIL_VERIFICATION_TTL', e.EMAIL_VERIFICATION_TTL);
+  const resetTtl = ttl('PASSWORD_RESET_TTL', e.PASSWORD_RESET_TTL);
+  if (accessTtl > 3600) problems.push('JWT_ACCESS_TTL: o token de acesso deve durar no máximo 1h');
+  if (e.JWT_ACCESS_SECRET === e.JWT_REFRESH_SECRET) problems.push('JWT_ACCESS_SECRET e JWT_REFRESH_SECRET devem ser diferentes');
+  try {
+    new CpfProtector({ encryptionKeyBase64: e.CPF_ENCRYPTION_KEY, hashKeyBase64: e.CPF_HASH_KEY });
+  } catch (err) {
+    problems.push(`CPF_ENCRYPTION_KEY/CPF_HASH_KEY: ${err instanceof Error ? err.message : 'chaves inválidas'}`);
   }
 
   const production = e.NODE_ENV === 'production';
@@ -127,7 +179,29 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     smtp,
     mailFrom: e.MAIL_FROM,
     contactTo: e.CONTACT_TO ?? null,
-    rateLimit: { windowMs: e.RATE_LIMIT_WINDOW_MS, globalMax: e.RATE_LIMIT_GLOBAL_MAX, contactMax: e.RATE_LIMIT_CONTACT_MAX },
+    rateLimit: {
+      windowMs: e.RATE_LIMIT_WINDOW_MS,
+      globalMax: e.RATE_LIMIT_GLOBAL_MAX,
+      contactMax: e.RATE_LIMIT_CONTACT_MAX,
+      loginMax: e.RATE_LIMIT_LOGIN_MAX,
+      authMax: e.RATE_LIMIT_AUTH_MAX,
+    },
     antispam: { minFillMs: e.ANTISPAM_MIN_FILL_MS },
+    auth: {
+      accessSecret: e.JWT_ACCESS_SECRET,
+      tokenSecret: e.JWT_REFRESH_SECRET,
+      accessTtlSeconds: accessTtl,
+      refreshTtlSeconds: refreshTtl,
+      emailVerificationTtlSeconds: verifyTtl,
+      passwordResetTtlSeconds: resetTtl,
+      maxFailedLogins: e.AUTH_MAX_FAILED_LOGINS,
+      lockMinutes: e.AUTH_LOCK_MINUTES,
+      issuer: 'zinidtech-api',
+      audience: 'zinidtech-clients',
+      frontendUrl: e.ACADEMY_URL.replace(/\/+$/, ''),
+      cpfEncryptionKey: e.CPF_ENCRYPTION_KEY,
+      cpfHashKey: e.CPF_HASH_KEY,
+      privacyPolicyVersion: e.PRIVACY_POLICY_VERSION ?? null,
+    },
   };
 }
