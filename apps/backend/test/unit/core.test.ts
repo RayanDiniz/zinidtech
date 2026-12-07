@@ -17,9 +17,9 @@ describe('núcleo HTTP: roteamento e formato', () => {
     assert.deepEqual(r.body, { success: false, message: 'Recurso não encontrado.', data: null, meta: { code: 'NOT_FOUND', requestId: 'r404' } });
   });
 
-  it('domínios ainda não implementados (cursos, pagamentos...) respondem 404, não "em breve"', async () => {
+  it('domínios ainda não implementados (provas, pagamentos...) respondem 404, não "em breve"', async () => {
     const h = harness();
-    for (const p of ['courses', 'modules', 'lessons', 'enrollments', 'progress', 'exams', 'orders', 'payments', 'certificates', 'admin']) {
+    for (const p of ['modules', 'lessons', 'enrollments', 'progress', 'exams', 'orders', 'payments', 'certificates', 'admin']) {
       assert.equal((await h.call('GET', `/api/v1/${p}`)).status, 404, p);
     }
   });

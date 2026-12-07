@@ -6,6 +6,7 @@ import type { ContactRepository, HealthRepository, MailMessage, Mailer, NewConta
 import { buildRoutes } from '../../src/routes.ts';
 import { createAuthenticator } from '../../src/modules/auth/service.ts';
 import { CpfProtector } from '../../src/security/cpf-protection.ts';
+import { FakeCatalogStore } from './catalog-fakes.ts';
 import { FakeAudit, FakeAuthRepo, FakeHasher } from './auth-fakes.ts';
 
 export const SERVICES: PublicService[] = [
@@ -77,6 +78,7 @@ export interface Harness {
   services: FakeServices;
   health: FakeHealth;
   authRepo: FakeAuthRepo;
+  store: FakeCatalogStore;
   audit: FakeAudit;
   hasher: FakeHasher;
   /** Aguarda os envios de e-mail feitos em segundo plano. */
@@ -105,6 +107,7 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const audit = new FakeAudit();
   const hasher = new FakeHasher();
   const cpf = new CpfProtector({ encryptionKeyBase64: Buffer.alloc(32, 1).toString('base64'), hashKeyBase64: Buffer.alloc(32, 2).toString('base64') });
+  const store = new FakeCatalogStore(clock);
   const pending: Promise<unknown>[] = [];
   const authDeps = {
     auth: authRepo,
@@ -134,6 +137,8 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const { routes, openapi } = buildRoutes({
     auth: authDeps,
     users: { auth: authRepo, users: authRepo, audit, cpf, log },
+    catalog: { catalog: store, audit, log, now: () => new Date(clock.t) },
+    learning: { learning: store, now: () => new Date(clock.t) },
     contact: {
       contacts,
       services,
@@ -157,7 +162,7 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const call = (method: string, path: string, opts: Partial<ApiRequest> = {}): Promise<ApiResponse> =>
     core.handle({ method, path, query: {}, headers: {}, body: undefined, ip: '203.0.113.7', requestId: `req-${++n}`, ...opts });
   return {
-    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, audit, hasher,
+    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, store, audit, hasher,
     flush: async () => void (await Promise.allSettled(pending.splice(0))),
     post: (body, opts = {}) => call('POST', '/api/v1/contact', { headers: { 'content-type': 'application/json', origin: 'https://zinidtech.com.br' }, body, ...opts }),
   };

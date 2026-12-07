@@ -359,6 +359,9 @@ model Course {
   accessType       AccessType   @default(LIFETIME) @map("access_type")
   accessDays       Int?         @map("access_days")
   thumbnailUrl     String?      @map("thumbnail_url")
+  promoPriceCents  Int?         @map("promo_price_cents")
+  promoStartsAt    DateTime?    @map("promo_starts_at") @db.Timestamptz(6)
+  promoEndsAt      DateTime?    @map("promo_ends_at") @db.Timestamptz(6)
   status           CourseStatus @default(DRAFT)
   publishedAt      DateTime?    @map("published_at") @db.Timestamptz(6)
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -402,6 +405,7 @@ model Lesson {
   content         String?
   durationSeconds Int?               @map("duration_seconds")
   isFreePreview   Boolean            @default(false) @map("is_free_preview")
+  isRequired      Boolean            @default(true) @map("is_required")
   position        Int
   status          PublishStatus      @default(DRAFT)
   createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)

@@ -162,3 +162,203 @@ export interface AuditEntry {
 export interface AuditLog {
   record(entry: AuditEntry): Promise<void>;
 }
+
+// ---------------------------------------------------------------------------
+// Cursos, módulos, aulas e progresso (Fase 6)
+// ---------------------------------------------------------------------------
+export type CourseStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+export type AccessType = 'LIFETIME' | 'TEMPORARY';
+export type LessonType = 'VIDEO' | 'TEXT' | 'FILE';
+export type LessonStatus = 'DRAFT' | 'PUBLISHED';
+
+export interface CategoryRecord {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+export interface InstructorRecord {
+  id: string;
+  name: string;
+  bio: string | null;
+  photoUrl: string | null;
+}
+
+export interface AttachmentRecord {
+  id: string;
+  lessonId: string;
+  name: string;
+  /** Chave no armazenamento privado (ainda sem provedor). Nunca sai da API para alunos. */
+  storageKey: string;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: Date;
+}
+
+export interface LessonRecord {
+  id: string;
+  moduleId: string;
+  title: string;
+  description: string | null;
+  type: LessonType;
+  /** Referência privada no provedor de vídeo (ainda sem provedor). Nunca sai da API para alunos. */
+  videoRef: string | null;
+  content: string | null;
+  durationSeconds: number | null;
+  isFreePreview: boolean;
+  isRequired: boolean;
+  position: number;
+  status: LessonStatus;
+  attachments: AttachmentRecord[];
+}
+
+export interface ModuleRecord {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string | null;
+  position: number;
+  lessons: LessonRecord[];
+}
+
+export interface CourseRecord {
+  id: string;
+  slug: string;
+  title: string;
+  shortDescription: string;
+  description: string | null;
+  level: CourseLevel;
+  workloadHours: number;
+  priceCents: number;
+  currency: string;
+  promo: { priceCents: number; startsAt: Date | null; endsAt: Date | null } | null;
+  accessType: AccessType;
+  accessDays: number | null;
+  thumbnailUrl: string | null;
+  status: CourseStatus;
+  publishedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  category: { id: string; slug: string; name: string };
+  instructor: InstructorRecord | null;
+  /** Só aulas publicadas. */
+  lessonCount: number;
+  durationSeconds: number;
+}
+
+export interface CourseWrite {
+  slug: string;
+  title: string;
+  shortDescription: string;
+  description: string | null;
+  categoryId: string;
+  instructorId: string | null;
+  level: CourseLevel;
+  workloadHours: number;
+  priceCents: number;
+  promo: { priceCents: number; startsAt: Date | null; endsAt: Date | null } | null;
+  accessType: AccessType;
+  accessDays: number | null;
+  thumbnailUrl: string | null;
+}
+
+export interface CourseFilter {
+  q?: string;
+  categorySlug?: string;
+  categoryId?: string;
+  level?: CourseLevel;
+  status?: CourseStatus;
+  sort: { field: 'title' | 'price' | 'publishedAt' | 'createdAt'; direction: 'asc' | 'desc' };
+}
+
+export type WriteOutcome<T = { id: string }> = ({ kind: 'ok' } & T) | { kind: 'duplicate' } | { kind: 'bad_reference' } | { kind: 'not_found' };
+
+export interface LessonWrite {
+  title: string;
+  description: string | null;
+  type: LessonType;
+  videoRef: string | null;
+  content: string | null;
+  durationSeconds: number | null;
+  isFreePreview: boolean;
+  isRequired: boolean;
+  status: LessonStatus;
+}
+
+export interface CatalogRepository {
+  // categorias e instrutores
+  listCategories(opts: { includeInactive: boolean }): Promise<CategoryRecord[]>;
+  createCategory(input: { slug: string; name: string; description: string | null; sortOrder: number }): Promise<WriteOutcome>;
+  updateCategory(id: string, changes: Partial<{ name: string; description: string | null; sortOrder: number; isActive: boolean }>): Promise<WriteOutcome>;
+  listInstructors(): Promise<InstructorRecord[]>;
+  createInstructor(input: { name: string; bio: string | null; photoUrl: string | null }): Promise<{ id: string }>;
+  updateInstructor(id: string, changes: Partial<{ name: string; bio: string | null; photoUrl: string | null }>): Promise<WriteOutcome>;
+
+  // cursos
+  listPublishedCourses(f: CourseFilter, p: { skip: number; take: number }): Promise<{ items: CourseRecord[]; total: number }>;
+  findPublishedCourseBySlug(slug: string): Promise<{ course: CourseRecord; modules: ModuleRecord[] } | null>;
+  listCourses(f: CourseFilter, p: { skip: number; take: number }): Promise<{ items: CourseRecord[]; total: number }>;
+  findCourseById(id: string): Promise<{ course: CourseRecord; modules: ModuleRecord[] } | null>;
+  createCourse(data: CourseWrite): Promise<WriteOutcome>;
+  updateCourse(id: string, data: CourseWrite): Promise<WriteOutcome>;
+  setCourseStatus(id: string, status: CourseStatus, publishedAt: Date | null): Promise<void>;
+  countPublishedLessons(courseId: string): Promise<number>;
+
+  // módulos
+  findModule(id: string): Promise<{ id: string; courseId: string } | null>;
+  addModule(courseId: string, input: { title: string; description: string | null }): Promise<string | null>;
+  updateModule(id: string, changes: Partial<{ title: string; description: string | null }>): Promise<boolean>;
+  deleteModule(id: string): Promise<'deleted' | 'not_found' | 'has_progress'>;
+  reorderModules(courseId: string, ids: string[]): Promise<'ok' | 'not_found' | 'mismatch'>;
+
+  // aulas
+  findLesson(id: string): Promise<{ lesson: LessonRecord; courseId: string } | null>;
+  addLesson(moduleId: string, input: LessonWrite): Promise<string | null>;
+  updateLesson(id: string, input: LessonWrite): Promise<boolean>;
+  deleteLesson(id: string): Promise<'deleted' | 'not_found' | 'has_progress'>;
+  reorderLessons(moduleId: string, ids: string[]): Promise<'ok' | 'not_found' | 'mismatch'>;
+  addAttachment(lessonId: string, input: { name: string; storageKey: string; mimeType: string; sizeBytes: number }): Promise<AttachmentRecord | null>;
+  findAttachment(id: string): Promise<{ attachment: AttachmentRecord; courseId: string } | null>;
+  deleteAttachment(id: string): Promise<boolean>;
+}
+
+export interface LearnerEnrollment {
+  id: string;
+  courseId: string;
+  accessType: AccessType;
+  startedAt: Date;
+  expiresAt: Date | null;
+  course: { slug: string; title: string; thumbnailUrl: string | null; workloadHours: number };
+  required: { total: number; completed: number };
+}
+
+export interface LearnerLesson {
+  lesson: LessonRecord;
+  moduleId: string;
+  moduleTitle: string;
+  completedAt: Date | null;
+  lastPositionSeconds: number;
+}
+
+export interface LearnerOutline {
+  courseId: string;
+  modules: { id: string; title: string; description: string | null; position: number; lessons: LearnerLesson[] }[];
+}
+
+export type ProgressOutcome = 'ok' | 'no_access' | 'no_lesson';
+
+export interface LearningRepository {
+  /** Matrículas ACTIVE e dentro da validade. */
+  listActiveEnrollments(userId: string, now: Date): Promise<LearnerEnrollment[]>;
+  findActiveEnrollment(userId: string, courseId: string, now: Date): Promise<{ id: string; expiresAt: Date | null } | null>;
+  findActiveEnrollmentBySlug(userId: string, courseSlug: string, now: Date): Promise<{ id: string; courseId: string; expiresAt: Date | null; course: { slug: string; title: string } } | null>;
+  /** Só módulos e aulas PUBLICADAS, em ordem, com o progresso da matrícula. */
+  loadOutline(courseId: string, enrollmentId: string): Promise<LearnerOutline>;
+  /** Aula PUBLICADA e o curso a que pertence. */
+  findPublishedLesson(lessonId: string): Promise<{ lesson: LessonRecord; courseId: string } | null>;
+  record(input: { enrollmentId: string; userId: string; lessonId: string; positionSeconds: number | null; complete: boolean | null }): Promise<ProgressOutcome>;
+}

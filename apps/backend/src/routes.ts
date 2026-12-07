@@ -7,6 +7,10 @@ import { authRoutes } from './modules/auth/handlers.ts';
 import type { AuthDeps } from './modules/auth/service.ts';
 import { usersRoutes } from './modules/users/handlers.ts';
 import type { UsersDeps } from './modules/users/service.ts';
+import { adminCatalogRoutes, publicCatalogRoutes } from './modules/catalog/handlers.ts';
+import type { CatalogDeps } from './modules/catalog/service.ts';
+import { learningRoutes } from './modules/learning/handlers.ts';
+import type { LearningDeps } from './modules/learning/service.ts';
 import { healthRoutes } from './modules/health/handlers.ts';
 import { siteRoutes } from './modules/site/handlers.ts';
 import type { HealthRepository, ServiceRepository, SettingsRepository } from './ports.ts';
@@ -15,6 +19,8 @@ export interface RouteDeps {
   contact: ContactDeps;
   auth: AuthDeps;
   users: UsersDeps;
+  catalog: CatalogDeps;
+  learning: LearningDeps;
   services: ServiceRepository;
   settings: SettingsRepository;
   health: HealthRepository;
@@ -27,7 +33,7 @@ export interface RouteDeps {
 
 /**
  * Tabela única de rotas. A documentação OpenAPI nasce desta tabela.
- * Só entram rotas realmente implementadas (domínios futuros — cursos, pagamentos... — não aparecem aqui).
+ * Só entram rotas realmente implementadas (domínios futuros — avaliações, pedidos, pagamentos... — não aparecem aqui).
  */
 export function buildRoutes(deps: RouteDeps): { routes: Route[]; openapi: Record<string, unknown> } {
   const routes: Route[] = [
@@ -36,6 +42,9 @@ export function buildRoutes(deps: RouteDeps): { routes: Route[]; openapi: Record
     ...contactRoutes(deps.contact),
     ...authRoutes(deps.auth),
     ...usersRoutes(deps.users),
+    ...publicCatalogRoutes(deps.catalog),
+    ...adminCatalogRoutes(deps.catalog),
+    ...learningRoutes(deps.learning),
   ];
   let openapi: Record<string, unknown> = {};
   if (deps.swaggerEnabled) {

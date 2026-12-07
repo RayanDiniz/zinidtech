@@ -20,11 +20,13 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
   });
   after(() => db?.drop());
 
-  const source = readFileSync(join(backendRoot, 'src', 'infra', 'prisma', 'auth-repositories.ts'), 'utf8');
+  const files = ['auth-repositories.ts', 'catalog-repositories.ts'];
+  const sources = files.map((f) => readFileSync(join(backendRoot, 'src', 'infra', 'prisma', f), 'utf8'));
+  const source = sources.join('\n');
   const statements = [...source.matchAll(/\$(?:queryRaw|executeRaw)(?:<[^`]*>)?`([^`]*)`/g)].map((m) => (m[1] as string).replace(/\$\{[^}]*\}/g, 'NULL').trim());
 
   it('encontra todas as consultas brutas esperadas', () => {
-    assert.ok(statements.length >= 8, `só ${statements.length} consultas extraídas`);
+    assert.ok(statements.length >= 14, `só ${statements.length} consultas extraídas`);
   });
 
   it('cada consulta é válida contra o esquema migrado (nomes e tipos)', () => {
@@ -40,8 +42,8 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
   it('os modelos e campos usados em prisma.<modelo>.<operação> existem no schema.prisma', () => {
     const { models } = parsePrismaSchema();
     const names = new Set(models.map((m) => m.name.charAt(0).toLowerCase() + m.name.slice(1)));
-    const used = [...source.matchAll(/prisma\.(\w+)\.(?:findMany|findFirst|findUnique|create|update|count)\(/g)].map((m) => m[1] as string);
-    assert.ok(used.length >= 8);
+    const used = [...source.matchAll(/prisma\.(\w+)\.(?:findMany|findFirst|findUnique|create|update|delete|count)\(/g)].map((m) => m[1] as string);
+    assert.ok(used.length >= 20);
     for (const d of used) assert.ok(names.has(d), `prisma.${d} não existe`);
     const user = new Set(models.find((m) => m.name === 'User')?.fields.map((f) => f.name));
     for (const f of ['cpfHash', 'cpfEncrypted', 'failedLoginCount', 'lockedUntil', 'passwordChangedAt', 'privacyConsentAt', 'privacyPolicyVersion', 'emailVerifiedAt', 'lastLoginAt', 'deletedAt', 'role', 'status']) assert.ok(user.has(f), `User.${f}`);
@@ -51,5 +53,17 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
     for (const f of ['userId', 'type', 'createdAt']) assert.ok(tok.has(f), `AuthToken.${f}`);
     const audit = new Set(models.find((m) => m.name === 'AuditLog')?.fields.map((f) => f.name));
     for (const f of ['actorUserId', 'action', 'entityType', 'entityId', 'metadata', 'ipAddress']) assert.ok(audit.has(f), `AuditLog.${f}`);
+    const fields = (m: string): Set<string> => new Set(models.find((x) => x.name === m)?.fields.map((f) => f.name));
+    const need: Record<string, string[]> = {
+      Course: ['promoPriceCents', 'promoStartsAt', 'promoEndsAt', 'shortDescription', 'workloadHours', 'priceCents', 'accessType', 'accessDays', 'thumbnailUrl', 'publishedAt', 'categoryId', 'instructorId', 'category', 'instructor', 'modules', 'slug', 'level', 'status'],
+      Lesson: ['isRequired', 'isFreePreview', 'videoRef', 'content', 'durationSeconds', 'position', 'status', 'type', 'attachments', 'module', 'moduleId'],
+      CourseModule: ['courseId', 'position', 'title', 'description', 'lessons'],
+      LessonAttachment: ['lessonId', 'name', 'storageKey', 'mimeType', 'sizeBytes', 'createdAt'],
+      LessonProgress: ['enrollmentId', 'lessonId', 'completedAt', 'lastPositionSeconds'],
+      Enrollment: ['userId', 'courseId', 'status', 'expiresAt', 'startedAt', 'accessType', 'course'],
+      Category: ['slug', 'name', 'description', 'sortOrder', 'isActive'],
+      Instructor: ['name', 'bio', 'photoUrl'],
+    };
+    for (const [m, list] of Object.entries(need)) for (const f of list) assert.ok(fields(m).has(f), `${m}.${f}`);
   });
 });

@@ -1,6 +1,6 @@
 # Modelagem inicial do banco de dados
 
-PostgreSQL 16 com Prisma. **Estado (Fase 5):** a primeira migração (Fase 4) e a migração de autenticação `20260102000000_auth` (Fase 5) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4) e [Autenticação (Fase 5)](#autenticação-fase-5)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
+PostgreSQL 16 com Prisma. **Estado (Fase 6):** a primeira migração (Fase 4), a de autenticação `20260102000000_auth` (Fase 5) e a do catálogo `20260103000000_catalog` (Fase 6) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4), [Autenticação (Fase 5)](#autenticação-fase-5) e [Catálogo (Fase 6)](#catálogo-e-progresso-fase-6)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
 
 ## Separação lógica
 
@@ -118,3 +118,20 @@ Migração `20260102000000_auth`. Testada num PostgreSQL 16 real (`test/db/auth.
 A tabela `permissions` continua **vazia**: a autorização usa apenas os quatro papéis (RBAC por papel). Permissões finas só serão criadas se alguma fase futura exigir; nada foi inventado.
 
 Total de tabelas: 29. `prisma validate`, `generate` e `migrate deploy` continuam **não executados** (ver "O que NÃO foi verificado" acima).
+
+## Catálogo e progresso (Fase 6)
+
+Migração `20260103000000_catalog`. Testada num PostgreSQL 16 real (`test/db/catalog.test.ts`, 17 testes) e conferida contra o `schema.prisma` pelos testes de paridade. Nenhuma tabela nova (continuam 29).
+
+| Mudança | Detalhe |
+|---|---|
+| Categorias iniciais | As 7 da especificação (Redes de computadores, Programação, Desenvolvimento web, Segurança da informação, Telecomunicações, Infraestrutura de TI, Sistemas operacionais), na ordem do briefing |
+| `courses.promo_price_cents`, `promo_starts_at`, `promo_ends_at` | Os três nulos ou preço promocional preenchido; preço promocional `>= 0` e **menor** que `price_cents`; fim posterior ao início |
+| `lessons.is_required` | Padrão verdadeiro; define o que conta nos 80% da avaliação final |
+| `lessons_published_content_check` | Aula publicada: VIDEO com `video_ref`, TEXT com `content`; FILE livre (o anexo é conferido pela API) |
+| Gatilho `lessons_block_delete_with_progress` | Recusa apagar aula com progresso (inclusive em cascata ao apagar o módulo): o `ON DELETE CASCADE` destruiria o histórico |
+| `catalog_add_module`, `catalog_add_lesson` | Posição `max + 1` atômica (bloqueia o pai) |
+| `catalog_reorder_modules`, `catalog_reorder_lessons` | Reordenação exata (recusa lista faltando, repetida ou com item de outro pai) |
+| `progress_record` | Confere matrícula do usuário (ativa e dentro da validade) e aula publicada do curso, e grava o progresso, num único comando atômico |
+
+`prisma validate`, `generate` e `migrate deploy` continuam **não executados**.

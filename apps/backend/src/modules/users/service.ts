@@ -1,4 +1,4 @@
-import { forbidden, notFound, validationError, AppError } from '../../http/errors.ts';
+import { conflict, forbidden, notFound, validationError } from '../../http/errors.ts';
 import type { Role } from '../../http/types.ts';
 import type { Pagination } from '../../http/pagination.ts';
 import type { AuditLog, AuthRepository, SessionRecord, UserListFilter, UserRecord, UserRepository, UserStatus } from '../../ports.ts';
@@ -194,8 +194,8 @@ export async function changeStatus(deps: UsersDeps, actor: Actor, id: string, bo
   const status = body !== null && typeof body === 'object' ? (body as Record<string, unknown>).status : undefined;
   if (status !== 'ACTIVE' && status !== 'SUSPENDED') throw validationError({ status: 'Use ACTIVE ou SUSPENDED.' });
   const target = await loadTarget(deps, actor, id);
-  if (target.status === 'DELETED') throw new AppError(409, 'BAD_REQUEST', 'Conta excluída não pode ser alterada.');
-  if (target.status === 'PENDING' && status === 'ACTIVE') throw new AppError(409, 'BAD_REQUEST', 'O usuário ainda não confirmou o e-mail.');
+  if (target.status === 'DELETED') throw conflict('Conta excluída não pode ser alterada.');
+  if (target.status === 'PENDING' && status === 'ACTIVE') throw conflict('O usuário ainda não confirmou o e-mail.');
   await deps.users.setStatus(target.id, status);
   if (status === 'SUSPENDED') await deps.auth.revokeUserSessions(target.id, 'ADMIN');
   await audit(deps, { actorUserId: actor.userId, action: status === 'SUSPENDED' ? 'admin.user_suspended' : 'admin.user_reactivated', entityType: 'user', entityId: target.id, ip });
@@ -208,9 +208,9 @@ export async function changeRole(deps: UsersDeps, actor: Actor, id: string, body
   const role = body !== null && typeof body === 'object' ? (body as Record<string, unknown>).role : undefined;
   if (!isRole(role)) throw validationError({ role: 'Papel inválido.' });
   const target = await loadTarget(deps, actor, id);
-  if (target.status !== 'ACTIVE') throw new AppError(409, 'BAD_REQUEST', 'Só é possível alterar o papel de contas ativas.');
+  if (target.status !== 'ACTIVE') throw conflict('Só é possível alterar o papel de contas ativas.');
   if (target.role === 'SUPER_ADMIN' && role !== 'SUPER_ADMIN' && (await deps.users.countActiveByRole('SUPER_ADMIN')) <= 1) {
-    throw new AppError(409, 'BAD_REQUEST', 'Deve existir ao menos um SUPER_ADMIN.');
+    throw conflict('Deve existir ao menos um SUPER_ADMIN.');
   }
   await deps.users.setRole(target.id, role);
   await audit(deps, { actorUserId: actor.userId, action: 'admin.role_changed', entityType: 'user', entityId: target.id, metadata: { from: target.role, to: role }, ip });

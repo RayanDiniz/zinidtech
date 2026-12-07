@@ -1,6 +1,6 @@
 # Estratégia da API
 
-**Estado (Fase 5):** a base da API (Fase 4) e a **autenticação e usuários (Fase 5)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários. **Os demais domínios (cursos, matrículas, provas, pedidos, pagamentos, certificados, admin) ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md).
+**Estado (Fase 6):** a base da API (Fase 4), a **autenticação e usuários (Fase 5)** e **cursos, módulos, aulas e progresso (Fase 6)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários, vitrine de cursos, administração do catálogo e progresso do aluno. **Os demais domínios (matrículas, provas, pedidos, pagamentos, certificados) ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md); catálogo e progresso em [`COURSES.md`](COURSES.md).
 
 ## Princípios
 
@@ -13,7 +13,7 @@
 
 ## Rotas por domínio (planejadas)
 
-Prefixos reservados para as próximas fases. `auth` e `users` existem desde a Fase 5; **os demais ainda não existem** (respondem 404).
+Prefixos reservados para as próximas fases. `auth` e `users` (Fase 5) e `courses` (Fase 6) existem; **os demais ainda não existem** (respondem 404). As rotas de administração ficam sob `/api/v1/admin/...` e as do aluno sob `/api/v1/me/...`.
 
 ```
 /api/v1/auth          /api/v1/users         /api/v1/courses
@@ -37,7 +37,7 @@ Rotas implementadas estão nas tabelas abaixo. O site institucional ainda lê os
 
 Em erro: `success: false`, `message` legível, `data: null`, `meta.code` (código estável, ex.: `VALIDATION_ERROR`), `meta.requestId` e, quando aplicável, `meta.errors` com as mensagens por campo. Em listagens, `meta` traz `page`, `pageSize`, `total` e `totalPages`. Toda resposta carrega o cabeçalho `X-Request-Id`.
 
-Códigos: `BAD_REQUEST` (400), `UNAUTHORIZED` e `INVALID_CREDENTIALS` (401), `FORBIDDEN` e `EMAIL_NOT_VERIFIED` (403), `INVALID_TOKEN` (400, link de e-mail inválido ou expirado), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413), `VALIDATION_ERROR` (422), `RATE_LIMITED` e `TOO_FAST` (429), `INTERNAL_ERROR` (500), `SERVICE_UNAVAILABLE` (503). Erros 500 nunca expõem a causa.
+Códigos: `BAD_REQUEST` (400), `UNAUTHORIZED` e `INVALID_CREDENTIALS` (401), `CONFLICT` (409), `FORBIDDEN` e `EMAIL_NOT_VERIFIED` (403), `INVALID_TOKEN` (400, link de e-mail inválido ou expirado), `NOT_FOUND` (404), `METHOD_NOT_ALLOWED` (405), `UNSUPPORTED_MEDIA_TYPE` (415), `PAYLOAD_TOO_LARGE` (413), `VALIDATION_ERROR` (422), `RATE_LIMITED` e `TOO_FAST` (429), `INTERNAL_ERROR` (500), `SERVICE_UNAVAILABLE` (503). Erros 500 nunca expõem a causa.
 
 ## Endpoints implementados (Fase 4)
 
@@ -78,6 +78,30 @@ Rotas autenticadas usam `Authorization: Bearer <accessToken>`. Sem token ou com 
 | `PATCH /api/v1/users/:id/role` | SUPER_ADMIN | Altera o papel (não o próprio). |
 
 Limites por IP: `RATE_LIMIT_LOGIN_MAX` (login) e `RATE_LIMIT_AUTH_MAX` (demais rotas de autenticação), além do global. Esquema de segurança `bearerAuth` documentado no OpenAPI.
+
+## Cursos, módulos, aulas e progresso (Fase 6)
+
+Regras completas em [`COURSES.md`](COURSES.md). Rotas de administração exigem `ADMIN` ou `SUPER_ADMIN`; as de `/me` exigem login **e matrícula ativa** no curso.
+
+| Método e caminho | Quem | Função |
+|---|---|---|
+| `GET /api/v1/categories` | público | Categorias ativas |
+| `GET /api/v1/courses` | público | Vitrine paginada: `q`, `category`, `level`, `sort` (`title`, `price`, `publishedAt`; `-` desc.) |
+| `GET /api/v1/courses/:slug` | público | Detalhe e programa (só títulos e metadados das aulas publicadas) |
+| `GET /api/v1/me/courses` | aluno | Matrículas ativas com progresso |
+| `GET /api/v1/me/courses/:slug` | aluno matriculado | Módulos e aulas, progresso, aula de retomada |
+| `GET /api/v1/me/lessons/:id` | aluno matriculado | Aula, anexos (metadados) e navegação anterior/próxima |
+| `PUT /api/v1/me/lessons/:id/progress` | aluno matriculado | Inicia/salva posição (`positionSeconds`) |
+| `POST` / `DELETE /api/v1/me/lessons/:id/complete` | aluno matriculado | Conclui / reabre; devolve progresso e `eligibleForExam` (≥ 80% das obrigatórias) |
+| `GET`, `POST /api/v1/admin/categories`; `PATCH .../:id` | admin | Categorias (inclui ativar/desativar) |
+| `GET`, `POST /api/v1/admin/instructors`; `PATCH .../:id` | admin | Instrutores |
+| `GET`, `POST /api/v1/admin/courses`; `GET`, `PATCH .../:id` | admin | Lista (qualquer situação), cria, detalha (com módulos e aulas), altera |
+| `POST /api/v1/admin/courses/:id/publish`, `/archive`, `/unarchive` | admin | Situação do curso |
+| `POST /api/v1/admin/courses/:id/modules`; `PUT .../modules/order` | admin | Cria módulo; reordena |
+| `PATCH`, `DELETE /api/v1/admin/modules/:id` | admin | Altera; apaga (recusado com progresso) |
+| `POST /api/v1/admin/modules/:id/lessons`; `PUT .../lessons/order` | admin | Cria aula; reordena |
+| `GET`, `PATCH`, `DELETE /api/v1/admin/lessons/:id` | admin | Aula completa; altera/publica; apaga (recusado com progresso) |
+| `POST /api/v1/admin/lessons/:id/attachments`; `DELETE /api/v1/admin/attachments/:id` | admin | Registra/remove **metadados** de anexo (sem envio de arquivo) |
 
 A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um teste falha se houver rota sem documentação ou documentação de rota inexistente.
 
@@ -124,4 +148,5 @@ A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um 
 - (Fase 4) A camada Express (`src/app.ts`), o Prisma Client, o SMTP (Nodemailer), o Helmet e o Swagger UI **não foram executados** no desenvolvimento desta fase: o ambiente não tinha esses pacotes. Os testes de `apps/backend/test/express/` foram escritos para rodar depois do `npm install` e foram pulados.
 - Toda a lógica (configuração, roteamento, CORS, limites, erros, formato, validação, contato, OpenAPI) fica num núcleo independente do Express e **é testada**.
 - Limite de requisições em memória (por instância).
+- Fase 6: os repositórios Prisma do catálogo e do aprendizado **não foram executados**; veja [`COURSES.md`](COURSES.md#o-que-não-foi-verificado). Vídeo privado e armazenamento de arquivos **não estão integrados**: não há reprodução nem download.
 - Fase 5: o Argon2 (pacote `argon2`) e os repositórios Prisma de autenticação **não foram executados**; veja [`AUTHENTICATION.md`](AUTHENTICATION.md#o-que-não-foi-verificado). As funções SQL de autenticação foram testadas num PostgreSQL real.
