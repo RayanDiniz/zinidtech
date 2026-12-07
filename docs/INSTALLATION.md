@@ -1,6 +1,6 @@
 # Instalação (ambiente de desenvolvimento)
 
-Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4) e a autenticação (Fase 5). A Academy e os demais domínios da API ainda não existem.
+Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4), a autenticação (Fase 5), os cursos e o progresso (Fase 6) e as avaliações (Fase 7). A Academy e os demais domínios da API ainda não existem.
 
 ## Requisitos
 
@@ -38,7 +38,7 @@ npm test
 
 Variáveis e detalhes em [`apps/corporate-web/README.md`](../apps/corporate-web/README.md).
 
-## API e banco de dados (Fases 4 e 5)
+## API e banco de dados (Fases 4 a 7)
 
 Requer a infraestrutura acima rodando (PostgreSQL).
 
@@ -69,7 +69,7 @@ Pelo Docker (perfil `api`, migra e sobe a API): `npm run docker:api`.
 
 Testes de banco: exigem um PostgreSQL acessível pelas variáveis padrão `PGHOST`, `PGPORT`, `PGUSER` (e `PGPASSWORD`), com permissão de criar bancos temporários, e o cliente `psql` no PATH. Por exemplo, com o PostgreSQL do `docker compose up`: `PGHOST=127.0.0.1 PGPORT=5432 PGUSER=zinidtech PGPASSWORD=<sua senha> npm run backend:test`. Sem isso, os testes de banco são **pulados** (e aparecem como pulados no relatório).
 
-**Primeira execução:** as Fases 4 e 5 foram escritas sem acesso à rede, então `npm install` (inclusive o pacote nativo `argon2`), `prisma generate`, `prisma validate`, os testes da camada Express e o `docker build` **nunca rodaram**. Rode nesta ordem e relate o primeiro erro que aparecer: `npm install`, `npm run prisma:validate -w @zinidtech/backend`, `npm run prisma:generate -w @zinidtech/backend`, `npm run backend:typecheck`, `npm run backend:test`. Versione o `package-lock.json` gerado.
+**Primeira execução:** as Fases 4 a 7 foram escritas sem acesso à rede, então `npm install` (inclusive o pacote nativo `argon2`), `prisma generate`, `prisma validate`, os testes da camada Express e o `docker build` **nunca rodaram**. Rode nesta ordem e relate o primeiro erro que aparecer: `npm install`, `npm run prisma:validate -w @zinidtech/backend`, `npm run prisma:generate -w @zinidtech/backend`, `npm run backend:typecheck`, `npm run backend:test`. Versione o `package-lock.json` gerado.
 
 Detalhes em [`apps/backend/README.md`](../apps/backend/README.md).
 

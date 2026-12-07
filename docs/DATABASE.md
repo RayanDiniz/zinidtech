@@ -1,6 +1,6 @@
 # Modelagem inicial do banco de dados
 
-PostgreSQL 16 com Prisma. **Estado (Fase 6):** a primeira migração (Fase 4), a de autenticação `20260102000000_auth` (Fase 5) e a do catálogo `20260103000000_catalog` (Fase 6) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4), [Autenticação (Fase 5)](#autenticação-fase-5) e [Catálogo (Fase 6)](#catálogo-e-progresso-fase-6)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
+PostgreSQL 16 com Prisma. **Estado (Fase 7):** a primeira migração (Fase 4), a de autenticação `20260102000000_auth` (Fase 5), a do catálogo `20260103000000_catalog` (Fase 6) e a das avaliações `20260104000000_exams` (Fase 7) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4), [Autenticação (Fase 5)](#autenticação-fase-5) [Catálogo (Fase 6)](#catálogo-e-progresso-fase-6) e [Avaliações (Fase 7)](#avaliações-fase-7)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
 
 ## Separação lógica
 
@@ -89,7 +89,7 @@ As 27 do plano mais `role_permissions` (a relação N—N entre papéis e permis
 - `company_settings` é chave/valor JSON. Convenção: só chaves que começam com `public.` são devolvidas pela rota pública `GET /api/v1/site/content`.
 - `roles` já nasce com SUPER_ADMIN, ADMIN, INSTRUCTOR e STUDENT. **`permissions` fica vazia**: a lista de permissões será definida junto com a autorização (Fase 5), e nada foi inventado antes.
 - Fotografias (`title_snapshot`, `holder_name`, `course_title`) preservam o histórico de pedidos e certificados se o curso ou o nome mudar. CPF e e-mail nunca entram em `certificates`.
-- Um curso pode ter mais de uma avaliação (sem restrição de uma por curso); a regra de qual vale para o certificado será definida na Fase 7.
+- ~~Um curso pode ter mais de uma avaliação~~ Desde a Fase 7 um curso tem **uma** avaliação (índice único em `exams.course_id`); o certificado usa uma tentativa aprovada dela.
 
 ### Como foi testado
 
@@ -133,5 +133,23 @@ Migração `20260103000000_catalog`. Testada num PostgreSQL 16 real (`test/db/ca
 | `catalog_add_module`, `catalog_add_lesson` | Posição `max + 1` atômica (bloqueia o pai) |
 | `catalog_reorder_modules`, `catalog_reorder_lessons` | Reordenação exata (recusa lista faltando, repetida ou com item de outro pai) |
 | `progress_record` | Confere matrícula do usuário (ativa e dentro da validade) e aula publicada do curso, e grava o progresso, num único comando atômico |
+
+`prisma validate`, `generate` e `migrate deploy` continuam **não executados**.
+
+## Avaliações (Fase 7)
+
+Migração `20260104000000_exams`. Testada num PostgreSQL 16 real (`test/db/exams.test.ts`, 23 testes) e conferida contra o `schema.prisma` pelos testes de paridade. Nenhuma tabela nova (continuam 29): as de avaliação existem desde a migração inicial.
+
+| Mudança | Detalhe |
+|---|---|
+| `exams_course_id_key` | Índice único: **uma avaliação por curso**. Substitui o índice comum `exams_course_id_idx` (redundante) |
+| Gatilhos `exam_questions_lock` e `exam_options_lock` | Depois da primeira tentativa, recusam (`exam_locked`) inserir, alterar ou apagar questões e alternativas, mesmo por acesso direto |
+| `exam_save_question` | Cria ou substitui questão e alternativas em uma operação atômica (posição `max + 1` com bloqueio da prova); exige 2 a 6 alternativas e exatamente 1 correta |
+| `exam_set_status` | Publica só com conteúdo válido; devolve `ok`, `not_found` ou `incomplete` |
+| `exam_start_attempt` | Confere matrícula (do usuário, ativa, dentro da validade) e prova publicada do curso; encerra tentativas vencidas; retoma a em andamento ou cria a próxima respeitando o limite. Serializa por matrícula |
+| `exam_save_answer` | Só o dono, só em andamento, só até o prazo; alternativa precisa ser da questão, e a questão da prova |
+| `exam_submit`, `exam_finalize`, `exam_close_expired` | Corrigem no banco: nota = 10 × pesos certos ÷ pesos totais (2 casas), aprovação ≥ nota mínima; `EXPIRED` quando passou do prazo. Idempotentes |
+
+Todas as funções recebem o instante atual como parâmetro (o prazo é testável sem esperar). A regra dos 80% **não** está no banco: é conferida pela aplicação com a mesma função do progresso.
 
 `prisma validate`, `generate` e `migrate deploy` continuam **não executados**.

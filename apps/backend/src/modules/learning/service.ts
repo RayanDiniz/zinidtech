@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NO_ACCESS = 'Você não tem acesso ativo a este curso.';
 const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
-function summarize(outline: LearnerOutline): ProgressSummary {
+export function summarize(outline: LearnerOutline): ProgressSummary {
   const required = outline.modules.flatMap((m) => m.lessons).filter((l) => l.lesson.isRequired);
   return computeProgress(required.length, required.filter((l) => l.completedAt !== null).length);
 }

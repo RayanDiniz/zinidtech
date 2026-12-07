@@ -371,7 +371,7 @@ model Course {
   modules          CourseModule[]
   orderItems       OrderItem[]
   enrollments      Enrollment[]
-  exams            Exam[]
+  exam             Exam?
   certificates     Certificate[]
 
   @@index([categoryId])
@@ -561,7 +561,7 @@ model LessonProgress {
 
 model Exam {
   id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  courseId         String         @map("course_id") @db.Uuid
+  courseId         String         @unique @map("course_id") @db.Uuid
   title            String
   description      String?
   passingGrade     Decimal        @default(7.00) @map("passing_grade") @db.Decimal(4, 2)
@@ -574,7 +574,6 @@ model Exam {
   questions        ExamQuestion[]
   attempts         ExamAttempt[]
 
-  @@index([courseId])
   @@map("exams")
 }
 

@@ -362,3 +362,89 @@ export interface LearningRepository {
   findPublishedLesson(lessonId: string): Promise<{ lesson: LessonRecord; courseId: string } | null>;
   record(input: { enrollmentId: string; userId: string; lessonId: string; positionSeconds: number | null; complete: boolean | null }): Promise<ProgressOutcome>;
 }
+
+// --- Avaliações (Fase 7) -------------------------------------------------------
+
+export type ExamStatus = 'DRAFT' | 'PUBLISHED';
+export type AttemptStatus = 'IN_PROGRESS' | 'SUBMITTED' | 'EXPIRED';
+
+export interface ExamOptionRecord {
+  id: string;
+  text: string;
+  isCorrect: boolean;
+  position: number;
+}
+export interface ExamQuestionRecord {
+  id: string;
+  statement: string;
+  weight: number;
+  position: number;
+  options: ExamOptionRecord[];
+}
+export interface ExamRecord {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string | null;
+  passingGrade: number;
+  /** null = ilimitado. */
+  maxAttempts: number | null;
+  timeLimitMinutes: number | null;
+  status: ExamStatus;
+  /** Quantas tentativas já existem (de qualquer aluno): com tentativas, o conteúdo fica travado. */
+  attemptCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+  questions: ExamQuestionRecord[];
+}
+export interface ExamWrite {
+  title: string;
+  description: string | null;
+  passingGrade: number;
+  maxAttempts: number | null;
+  timeLimitMinutes: number | null;
+}
+export interface QuestionWrite {
+  statement: string;
+  weight: number;
+  options: { text: string; isCorrect: boolean }[];
+}
+export type ExamWriteOutcome = { kind: 'ok'; id: string } | { kind: 'not_found' } | { kind: 'duplicate' } | { kind: 'locked' };
+
+export interface AttemptRecord {
+  id: string;
+  examId: string;
+  enrollmentId: string;
+  attemptNumber: number;
+  status: AttemptStatus;
+  startedAt: Date;
+  submittedAt: Date | null;
+  grade: number | null;
+  passed: boolean | null;
+  answers: { questionId: string; optionId: string | null; isCorrect: boolean | null }[];
+}
+export type StartOutcome = { kind: 'created'; attemptId: string } | { kind: 'resumed'; attemptId: string } | { kind: 'no_access' } | { kind: 'unavailable' } | { kind: 'no_attempts_left' };
+export type AnswerOutcome = 'ok' | 'not_found' | 'no_access' | 'closed' | 'expired' | 'invalid';
+export type SubmitOutcome = 'ok' | 'already' | 'not_found' | 'no_access';
+
+export interface ExamRepository {
+  findByCourseId(courseId: string): Promise<ExamRecord | null>;
+  findById(id: string): Promise<ExamRecord | null>;
+  /** A prova a que a questão pertence. */
+  findByQuestionId(questionId: string): Promise<ExamRecord | null>;
+  courseExists(courseId: string): Promise<boolean>;
+  create(courseId: string, write: ExamWrite): Promise<ExamWriteOutcome>;
+  update(id: string, patch: Partial<ExamWrite>): Promise<ExamWriteOutcome>;
+  setStatus(id: string, status: ExamStatus): Promise<'ok' | 'not_found' | 'incomplete'>;
+  /** Cria (questionId nulo) ou substitui a questão com as alternativas, de forma atômica. */
+  saveQuestion(examId: string, questionId: string | null, write: QuestionWrite): Promise<ExamWriteOutcome>;
+  deleteQuestion(questionId: string): Promise<ExamWriteOutcome>;
+  /** Encerra e corrige as tentativas em andamento cujo prazo acabou. */
+  closeExpired(enrollmentId: string, examId: string, now: Date): Promise<void>;
+  listAttempts(enrollmentId: string, examId: string): Promise<AttemptRecord[]>;
+  /** Só devolve tentativa do próprio usuário; `answers` vem preenchido. */
+  findAttempt(attemptId: string, userId: string): Promise<{ attempt: AttemptRecord; courseId: string } | null>;
+  startAttempt(input: { enrollmentId: string; userId: string; examId: string; now: Date }): Promise<StartOutcome>;
+  saveAnswer(input: { attemptId: string; userId: string; questionId: string; optionId: string; now: Date }): Promise<AnswerOutcome>;
+  submit(input: { attemptId: string; userId: string; now: Date }): Promise<SubmitOutcome>;
+}

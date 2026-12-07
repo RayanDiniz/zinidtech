@@ -1,6 +1,6 @@
 # Estratégia da API
 
-**Estado (Fase 6):** a base da API (Fase 4), a **autenticação e usuários (Fase 5)** e **cursos, módulos, aulas e progresso (Fase 6)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários, vitrine de cursos, administração do catálogo e progresso do aluno. **Os demais domínios (matrículas, provas, pedidos, pagamentos, certificados) ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md); catálogo e progresso em [`COURSES.md`](COURSES.md).
+**Estado (Fase 7):** a base da API (Fase 4), a **autenticação e usuários (Fase 5)**, **cursos, módulos, aulas e progresso (Fase 6)** e **avaliações (Fase 7)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários, vitrine de cursos, administração do catálogo, progresso do aluno e avaliações. **Os demais domínios (matrículas, pedidos, pagamentos, certificados) ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md); catálogo e progresso em [`COURSES.md`](COURSES.md); avaliações em [`EXAMS.md`](EXAMS.md).
 
 ## Princípios
 
@@ -13,7 +13,7 @@
 
 ## Rotas por domínio (planejadas)
 
-Prefixos reservados para as próximas fases. `auth` e `users` (Fase 5) e `courses` (Fase 6) existem; **os demais ainda não existem** (respondem 404). As rotas de administração ficam sob `/api/v1/admin/...` e as do aluno sob `/api/v1/me/...`.
+Prefixos reservados para as próximas fases. `auth` e `users` (Fase 5), `courses` (Fase 6) e `exams` (Fase 7) existem; **os demais ainda não existem** (respondem 404). As rotas de administração ficam sob `/api/v1/admin/...` e as do aluno sob `/api/v1/me/...`.
 
 ```
 /api/v1/auth          /api/v1/users         /api/v1/courses
@@ -103,6 +103,23 @@ Regras completas em [`COURSES.md`](COURSES.md). Rotas de administração exigem 
 | `GET`, `PATCH`, `DELETE /api/v1/admin/lessons/:id` | admin | Aula completa; altera/publica; apaga (recusado com progresso) |
 | `POST /api/v1/admin/lessons/:id/attachments`; `DELETE /api/v1/admin/attachments/:id` | admin | Registra/remove **metadados** de anexo (sem envio de arquivo) |
 
+## Avaliações (Fase 7)
+
+Regras completas em [`EXAMS.md`](EXAMS.md). Rotas de administração exigem `ADMIN` ou `SUPER_ADMIN`; as de `/me` exigem login e matrícula ativa no curso. A correção acontece **exclusivamente no servidor** e o gabarito nunca é enviado ao aluno.
+
+| Método e caminho | Quem | Função |
+|---|---|---|
+| `GET`, `POST /api/v1/admin/courses/:id/exam` | admin | Vê (com gabarito) / cria a avaliação do curso (uma por curso; nasce em rascunho) |
+| `PATCH /api/v1/admin/exams/:id` | admin | Altera; nota mínima e tempo limite travam depois da 1ª tentativa |
+| `POST /api/v1/admin/exams/:id/publish`, `/unpublish` | admin | Publica (exige questões válidas) / volta a rascunho |
+| `POST /api/v1/admin/exams/:id/questions` | admin | Adiciona questão (2 a 6 alternativas, exatamente 1 correta) |
+| `PUT`, `DELETE /api/v1/admin/questions/:id` | admin | Substitui / apaga questão; recusado (409) depois da 1ª tentativa |
+| `GET /api/v1/me/courses/:slug/exam` | aluno matriculado | Regras, elegibilidade (≥ 80%), tentativas usadas/restantes, melhor nota, histórico |
+| `POST /api/v1/me/courses/:slug/exam/attempts` | aluno matriculado | Inicia (201) ou retoma (200) a tentativa; questões embaralhadas, sem gabarito |
+| `GET /api/v1/me/exam-attempts/:id` | dono | Em andamento: questões, respostas salvas e tempo restante; encerrada: nota, aprovação e acertos |
+| `PUT /api/v1/me/exam-attempts/:id/answers/:questionId` | dono | Salva/troca a resposta (`optionId`); não corrige |
+| `POST /api/v1/me/exam-attempts/:id/submit` | dono | Envia e recebe a nota; idempotente |
+
 A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um teste falha se houver rota sem documentação ou documentação de rota inexistente.
 
 ## Segurança da API
@@ -148,5 +165,6 @@ A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um 
 - (Fase 4) A camada Express (`src/app.ts`), o Prisma Client, o SMTP (Nodemailer), o Helmet e o Swagger UI **não foram executados** no desenvolvimento desta fase: o ambiente não tinha esses pacotes. Os testes de `apps/backend/test/express/` foram escritos para rodar depois do `npm install` e foram pulados.
 - Toda a lógica (configuração, roteamento, CORS, limites, erros, formato, validação, contato, OpenAPI) fica num núcleo independente do Express e **é testada**.
 - Limite de requisições em memória (por instância).
+- Fase 7: o repositório Prisma das avaliações **não foi executado**; veja [`EXAMS.md`](EXAMS.md#o-que-não-foi-verificado). Não há sorteio de subconjunto do banco de questões.
 - Fase 6: os repositórios Prisma do catálogo e do aprendizado **não foram executados**; veja [`COURSES.md`](COURSES.md#o-que-não-foi-verificado). Vídeo privado e armazenamento de arquivos **não estão integrados**: não há reprodução nem download.
 - Fase 5: o Argon2 (pacote `argon2`) e os repositórios Prisma de autenticação **não foram executados**; veja [`AUTHENTICATION.md`](AUTHENTICATION.md#o-que-não-foi-verificado). As funções SQL de autenticação foram testadas num PostgreSQL real.

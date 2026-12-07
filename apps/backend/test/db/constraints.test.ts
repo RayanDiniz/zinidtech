@@ -347,8 +347,10 @@ describe('banco: constraints e integridade', { skip }, () => {
       rejects(`insert into exams (course_id, title, passing_grade) values ('${c}', 'x', 10.01)`, /exams_passing_grade_check|numeric field overflow/);
       rejects(`insert into exams (course_id, title, passing_grade) values ('${c}', 'x', -0.5)`, 'exams_passing_grade_check');
       accepts(`insert into exams (course_id, title, passing_grade) values ('${c}', 'x', 10)`);
-      accepts(`insert into exams (course_id, title, passing_grade) values ('${c}', 'x', 0)`);
-      assert.equal(db.scalar(`select passing_grade::text from exams where course_id='${c}' and title='x' order by passing_grade desc limit 1`), '10.00');
+      const c2 = fx.course(); // uma avaliação por curso (migração 0004)
+      accepts(`insert into exams (course_id, title, passing_grade) values ('${c2}', 'x', 0)`);
+      assert.equal(db.scalar(`select passing_grade::text from exams where course_id='${c}'`), '10.00');
+      assert.equal(db.scalar(`select passing_grade::text from exams where course_id='${c2}'`), '0.00');
     });
 
     it('limite de tentativas e tempo precisam ser positivos (ou nulos)', () => {

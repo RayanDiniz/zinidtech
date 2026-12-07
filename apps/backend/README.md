@@ -2,7 +2,7 @@
 
 API REST centralizada (`api.zinidtech.com.br`), compartilhada pelo site institucional e pela Academy.
 
-**Estado (Fase 6):** base da API, banco de dados, autenticação e usuários, **cursos, módulos, aulas e progresso**. Implementados: configuração, formato de resposta e erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro, confirmação de e-mail, login, refresh com rotação, logout, recuperação e troca de senha, perfil, histórico de sessões, RBAC, administração de usuários, vitrine de cursos, administração do catálogo e progresso do aluno com a regra dos 80%. **Não existem ainda:** matrículas, provas, pedidos, pagamentos, certificados, envio de arquivos e vídeo.
+**Estado (Fase 7):** base da API, banco de dados, autenticação e usuários, cursos, módulos, aulas e progresso, **avaliações**. Implementados: configuração, formato de resposta e erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro, confirmação de e-mail, login, refresh com rotação, logout, recuperação e troca de senha, perfil, histórico de sessões, RBAC, administração de usuários, vitrine de cursos, administração do catálogo e progresso do aluno com a regra dos 80%, avaliações com correção no servidor. **Não existem ainda:** matrículas, pedidos, pagamentos, certificados, envio de arquivos e vídeo.
 
 **Stack:** Node.js 22.18+ (executa TypeScript direto), Express 5, Prisma 6, PostgreSQL 16, Zod, Argon2, Helmet, Nodemailer, Swagger UI.
 
@@ -13,12 +13,13 @@ API REST centralizada (`api.zinidtech.com.br`), compartilhada pelo site instituc
 | Banco (migrações SQL em PostgreSQL 16 real: 49 testes de integridade + 19 de autenticação, incluindo corridas entre conexões) | testado |
 | Paridade `schema.prisma` x banco (leitor próprio) | testada |
 | Núcleo da API: config, rotas, CORS, limites, erros, contato, OpenAPI | testado |
+| Avaliações: correção no banco, tentativas e limite, prazo, trava do conteúdo, regra dos 80%, gabarito oculto (31 testes de rotas + 23 de banco, com concorrência) | testado (com repositório em memória e SQL em PostgreSQL real) |
 | Catálogo e progresso: preço/promoção, regra dos 80%, acesso por matrícula, administração (37 testes de rotas + 17 de banco, com concorrência) | testado (com repositório em memória) |
 | Autenticação e usuários: JWT, rotação de refresh, bloqueio, recuperação de senha, RBAC, CPF protegido (20 testes de primitivas + 39 de fluxos) | testado (com repositório em memória e hasher falso) |
 | Regras do contato idênticas às do navegador | testado (comparação direta com `validation.js`) |
 | Checagem de tipos | passou, **com stubs** no lugar de Express, Helmet, Swagger UI, Nodemailer e Prisma Client (não instalados no ambiente) |
 | Camada Express (`src/app.ts`) e seus testes (`test/express/`) | **não executados** |
-| Prisma Client / repositórios (`src/infra/prisma`, inclusive `auth-repositories.ts` e `catalog-repositories.ts`) | **não executados** (conferidos só contra o `schema.prisma`; as funções SQL que eles chamam foram testadas) |
+| Prisma Client / repositórios (`src/infra/prisma`, inclusive `auth-repositories.ts` e `catalog-repositories.ts` e `exam-repositories.ts`) | **não executados** (conferidos só contra o `schema.prisma`; as funções SQL que eles chamam foram testadas) |
 | Argon2id real (`src/infra/argon2-hasher.ts`) e script `create-admin` | **não executados** (pacote `argon2` não instalado no ambiente) |
 | `prisma validate` / `generate` / `migrate deploy` | **não executados** |
 | Envio de e-mail (SMTP) | **não executado** |

@@ -20,13 +20,13 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
   });
   after(() => db?.drop());
 
-  const files = ['auth-repositories.ts', 'catalog-repositories.ts'];
+  const files = ['auth-repositories.ts', 'catalog-repositories.ts', 'exam-repositories.ts'];
   const sources = files.map((f) => readFileSync(join(backendRoot, 'src', 'infra', 'prisma', f), 'utf8'));
   const source = sources.join('\n');
   const statements = [...source.matchAll(/\$(?:queryRaw|executeRaw)(?:<[^`]*>)?`([^`]*)`/g)].map((m) => (m[1] as string).replace(/\$\{[^}]*\}/g, 'NULL').trim());
 
   it('encontra todas as consultas brutas esperadas', () => {
-    assert.ok(statements.length >= 14, `só ${statements.length} consultas extraídas`);
+    assert.ok(statements.length >= 20, `só ${statements.length} consultas extraídas`);
   });
 
   it('cada consulta é válida contra o esquema migrado (nomes e tipos)', () => {
@@ -63,6 +63,11 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
       Enrollment: ['userId', 'courseId', 'status', 'expiresAt', 'startedAt', 'accessType', 'course'],
       Category: ['slug', 'name', 'description', 'sortOrder', 'isActive'],
       Instructor: ['name', 'bio', 'photoUrl'],
+      Exam: ['courseId', 'title', 'description', 'passingGrade', 'maxAttempts', 'timeLimitMinutes', 'status', 'createdAt', 'updatedAt', 'questions', 'attempts'],
+      ExamQuestion: ['examId', 'statement', 'weight', 'position', 'options'],
+      ExamOption: ['questionId', 'text', 'isCorrect', 'position'],
+      ExamAttempt: ['examId', 'enrollmentId', 'attemptNumber', 'status', 'startedAt', 'submittedAt', 'grade', 'passed', 'answers', 'enrollment'],
+      ExamAnswer: ['attemptId', 'questionId', 'optionId', 'isCorrect'],
     };
     for (const [m, list] of Object.entries(need)) for (const f of list) assert.ok(fields(m).has(f), `${m}.${f}`);
   });
