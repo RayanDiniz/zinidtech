@@ -88,7 +88,7 @@ Estrutura de `apps/backend`:
 prisma/            schema.prisma e migrations SQL (fonte de verdade do banco)
 src/http/          núcleo independente do Express: despacho de rotas, CORS, limite de taxa,
                    envelope de resposta, erros, paginação
-src/modules/       contact, site, health, auth, users, catalog, learning, exams: rotas, regras e serviços
+src/modules/       contact, site, health, auth, users, catalog, learning, exams, orders, enrollments: rotas, regras e serviços
 src/security/      JWT, tokens opacos, CPF (validação, cifragem, índice cego), política de senha, RBAC
 scripts/           create-admin (criação do primeiro administrador)
 src/infra/         ligações com o mundo externo: Prisma (repositórios), Argon2 e SMTP (Nodemailer)

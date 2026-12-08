@@ -448,3 +448,164 @@ export interface ExamRepository {
   saveAnswer(input: { attemptId: string; userId: string; questionId: string; optionId: string; now: Date }): Promise<AnswerOutcome>;
   submit(input: { attemptId: string; userId: string; now: Date }): Promise<SubmitOutcome>;
 }
+
+// --- Pedidos, pagamentos e matrículas (Fase 8) ----------------------------------
+
+export type OrderStatus = 'PENDING' | 'PAID' | 'CANCELLED' | 'REFUNDED' | 'EXPIRED';
+export type PaymentStatus = 'PENDING' | 'CONFIRMED' | 'FAILED' | 'REFUNDED' | 'CANCELLED';
+export type PaymentMethod = 'PIX' | 'CREDIT_CARD' | 'BOLETO';
+export type PaymentProviderCode = 'INTER' | 'ASAAS' | 'MERCADO_PAGO';
+export type EnrollmentStatus = 'ACTIVE' | 'SUSPENDED' | 'EXPIRED' | 'CANCELLED';
+export type EnrollmentSource = 'PAYMENT' | 'ADMIN';
+
+export interface OrderItemRecord {
+  id: string;
+  courseId: string;
+  title: string;
+  unitPriceCents: number;
+}
+export interface PaymentRecord {
+  id: string;
+  orderId: string;
+  provider: PaymentProviderCode;
+  providerPaymentId: string;
+  method: PaymentMethod;
+  status: PaymentStatus;
+  amountCents: number;
+  paidAt: Date | null;
+  expiresAt: Date | null;
+  /** Instruções ao pagador (PIX copia e cola, linha digitável...). Nunca dados de cartão. */
+  data: Record<string, unknown>;
+  createdAt: Date;
+}
+export interface OrderRecord {
+  id: string;
+  userId: string;
+  status: OrderStatus;
+  totalCents: number;
+  currency: string;
+  paidAt: Date | null;
+  cancelledAt: Date | null;
+  expiresAt: Date | null;
+  createdAt: Date;
+  items: OrderItemRecord[];
+  payments: PaymentRecord[];
+}
+export type CreateOrderOutcome =
+  | { kind: 'created'; orderId: string }
+  | { kind: 'paid_free'; orderId: string }
+  | { kind: 'no_user' }
+  | { kind: 'invalid' }
+  | { kind: 'unavailable'; courseId: string }
+  | { kind: 'already_enrolled'; courseId: string }
+  | { kind: 'pending_exists'; courseId: string; orderId: string };
+export type RegisterPaymentOutcome =
+  | { kind: 'created'; paymentId: string }
+  | { kind: 'pending_exists'; paymentId: string }
+  | { kind: 'no_order' }
+  | { kind: 'not_payable' }
+  | { kind: 'amount_mismatch' };
+export type ApplyPaymentOutcome = 'applied' | 'unchanged' | 'unknown_payment' | 'amount_mismatch' | 'duplicate_payment' | 'order_cancelled';
+export type WebhookRecord = 'new' | 'done' | 'retry';
+
+export interface EnrollmentRecord {
+  id: string;
+  userId: string;
+  courseId: string;
+  courseTitle: string;
+  source: EnrollmentSource;
+  status: EnrollmentStatus;
+  accessType: AccessType;
+  startedAt: Date;
+  expiresAt: Date | null;
+  cancelledAt: Date | null;
+  grantedById: string | null;
+  orderId: string | null;
+}
+export type GrantEnrollmentOutcome = { kind: 'created'; id: string } | { kind: 'no_user' } | { kind: 'no_course' } | { kind: 'already_enrolled' };
+
+export interface OrderRepository {
+  createOrder(input: { userId: string; items: { courseId: string; title: string; priceCents: number }[]; now: Date; expiresAt: Date }): Promise<CreateOrderOutcome>;
+  findOrder(id: string): Promise<OrderRecord | null>;
+  listOrders(filter: { userId?: string; status?: OrderStatus }, page: { skip: number; take: number }): Promise<{ items: OrderRecord[]; total: number }>;
+  /** Encerra os pedidos pendentes vencidos do usuário. */
+  expireStale(userId: string, now: Date): Promise<void>;
+  /** Dados do pagador para o gateway. O CPF vem protegido (quem usa decifra). */
+  findPayer(userId: string): Promise<{ name: string; email: string; cpfEncrypted: string | null } | null>;
+  registerPayment(input: {
+    orderId: string; userId: string; provider: PaymentProviderCode; providerPaymentId: string; method: PaymentMethod; amountCents: number;
+    data: Record<string, unknown>; expiresAt: Date | null; now: Date;
+  }): Promise<RegisterPaymentOutcome>;
+  /** Aplica o estado que o GATEWAY informou ao consultar o pagamento (nunca o corpo do webhook). */
+  applyPayment(input: {
+    provider: PaymentProviderCode; providerPaymentId: string; status: 'CONFIRMED' | 'FAILED' | 'CANCELLED' | 'REFUNDED'; amountCents: number; paidAt: Date | null; now: Date;
+  }): Promise<ApplyPaymentOutcome>;
+  /** userId nulo = administração. */
+  cancelOrder(orderId: string, userId: string | null, now: Date): Promise<'ok' | 'not_found' | 'not_pending'>;
+  /** Marca como reembolsado (depois que o gateway já devolveu o dinheiro) e cancela as matrículas do pedido. */
+  refundOrder(orderId: string, now: Date): Promise<'ok' | 'not_found' | 'not_paid'>;
+  recordWebhook(input: { provider: PaymentProviderCode; eventId: string; type: string; payload: Record<string, unknown> }): Promise<WebhookRecord>;
+  finishWebhook(input: { provider: PaymentProviderCode; eventId: string; status: 'PROCESSED' | 'IGNORED' | 'FAILED'; error: string | null; providerPaymentId: string | null; now: Date }): Promise<void>;
+
+  grantEnrollment(input: { userId: string; courseId: string; adminId: string; accessType: AccessType | null; accessDays: number | null; now: Date }): Promise<GrantEnrollmentOutcome>;
+  setEnrollmentStatus(id: string, status: 'ACTIVE' | 'SUSPENDED' | 'CANCELLED', now: Date): Promise<'ok' | 'not_found' | 'invalid_transition'>;
+  findEnrollment(id: string): Promise<EnrollmentRecord | null>;
+  listEnrollments(
+    filter: { userId?: string; courseId?: string; status?: EnrollmentStatus; source?: EnrollmentSource },
+    page: { skip: number; take: number },
+  ): Promise<{ items: EnrollmentRecord[]; total: number }>;
+}
+
+// --- Gateway de pagamento (interface; nenhum gateway está implementado ainda) ------
+
+export interface GatewayPayer {
+  name: string;
+  email: string;
+  /** Só dígitos. Nunca registrado em log. */
+  cpf: string | null;
+}
+export interface ChargeRequest {
+  orderId: string;
+  amountCents: number;
+  method: PaymentMethod;
+  payer: GatewayPayer;
+  description: string;
+  expiresAt: Date;
+  /** Repetir a mesma chave não deve criar outra cobrança. */
+  idempotencyKey: string;
+}
+export interface ChargeResult {
+  providerPaymentId: string;
+  expiresAt: Date | null;
+  /** O que o front mostra ao pagador (ex.: pixCopyPaste, boletoDigitableLine). Sem dados de cartão. */
+  instructions: Record<string, string | number | null>;
+}
+export interface GatewayPaymentState {
+  status: 'PENDING' | 'CONFIRMED' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+  amountCents: number;
+  paidAt: Date | null;
+}
+export interface VerifiedWebhook {
+  /** Identificador do evento no provedor (base da idempotência). */
+  eventId: string;
+  type: string;
+  /** Pagamento a que o evento se refere, se houver. */
+  providerPaymentId: string | null;
+  /** O que fica guardado: sem segredos e sem dados pessoais desnecessários. */
+  payload: Record<string, unknown>;
+}
+export interface PaymentGateway {
+  readonly provider: PaymentProviderCode;
+  readonly methods: readonly PaymentMethod[];
+  createCharge(request: ChargeRequest): Promise<ChargeResult>;
+  /** Consulta direta: a fonte de verdade do estado do pagamento. */
+  fetchPayment(providerPaymentId: string): Promise<GatewayPaymentState>;
+  cancelCharge(providerPaymentId: string): Promise<void>;
+  refund(providerPaymentId: string, amountCents: number): Promise<void>;
+  /** Confere a autenticidade da notificação. Devolve null se não for autêntica. */
+  verifyWebhook(input: { headers: Record<string, string | undefined>; rawBody: string; body: unknown }): VerifiedWebhook | null;
+}
+export interface GatewayRegistry {
+  byProvider(provider: string): PaymentGateway | undefined;
+  forMethod(method: PaymentMethod): PaymentGateway | undefined;
+}

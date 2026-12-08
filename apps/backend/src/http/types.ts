@@ -10,6 +10,8 @@ export interface ApiRequest {
   query: Record<string, string | string[] | undefined>;
   headers: Record<string, string | undefined>;
   body: unknown;
+  /** Corpo exatamente como chegou (texto), para conferir assinaturas de webhook. Só preenchido em JSON. */
+  rawBody?: string;
   ip: string;
   requestId: string;
 }

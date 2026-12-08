@@ -1,6 +1,6 @@
 # Modelagem inicial do banco de dados
 
-PostgreSQL 16 com Prisma. **Estado (Fase 7):** a primeira migração (Fase 4), a de autenticação `20260102000000_auth` (Fase 5), a do catálogo `20260103000000_catalog` (Fase 6) e a das avaliações `20260104000000_exams` (Fase 7) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4), [Autenticação (Fase 5)](#autenticação-fase-5) [Catálogo (Fase 6)](#catálogo-e-progresso-fase-6) e [Avaliações (Fase 7)](#avaliações-fase-7)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
+PostgreSQL 16 com Prisma. **Estado (Fase 8):** a primeira migração (Fase 4), a de autenticação `20260102000000_auth` (Fase 5), a do catálogo `20260103000000_catalog` (Fase 6) a das avaliações `20260104000000_exams` (Fase 7) e a de pedidos `20260105000000_orders` (Fase 8) existem, com o `schema.prisma` (ver [Implementação](#implementação-fase-4), [Autenticação (Fase 5)](#autenticação-fase-5) [Catálogo (Fase 6)](#catálogo-e-progresso-fase-6) e [Avaliações (Fase 7)](#avaliações-fase-7)). As seções "Separação lógica" a "Dados pessoais" abaixo são o plano original; onde a implementação difere, a seção de implementação vale.
 
 ## Separação lógica
 
@@ -153,3 +153,19 @@ Migração `20260104000000_exams`. Testada num PostgreSQL 16 real (`test/db/exam
 Todas as funções recebem o instante atual como parâmetro (o prazo é testável sem esperar). A regra dos 80% **não** está no banco: é conferida pela aplicação com a mesma função do progresso.
 
 `prisma validate`, `generate` e `migrate deploy` continuam **não executados**.
+
+## Pedidos e pagamentos (Fase 8)
+
+Migração `20260105000000_orders`. Testada num PostgreSQL 16 real (`test/db/orders.test.ts`, 33 testes, inclusive concorrência) e conferida contra o `schema.prisma`. Nenhuma tabela nova.
+
+| Item | Função |
+|---|---|
+| `payment_provider` ganhou `INTER`; `orders.expires_at`; `payments.payment_data` (jsonb) e `payments.expires_at` | Prazo do pedido e instruções do pagamento |
+| Índice único parcial `payments_one_pending_per_order_idx` | Um pagamento `PENDING` por pedido (só no SQL, não no Prisma) |
+| `order_create`, `orders_expire_stale` | Cria pedido atomicamente (verifica curso, matrícula e pedido pendente; total 0 → pago e matriculado); vence pedidos antigos |
+| `payment_register`, `payment_apply` | Registra a cobrança; aplica o estado confirmado pelo gateway (idempotente, confere valor, trata duplicidade, pedido vencido/cancelado, reembolso) |
+| `order_cancel`, `order_refund` | Cancela pendente; reembolsa pedido pago e cancela as matrículas |
+| `webhook_record`, `webhook_finish` | Idempotência por (provedor, id do evento) |
+| `enrollment_admin_grant`, `enrollment_set_status`, `enrollment_open` | Liberação administrativa e transições; uma matrícula em aberto por aluno e curso (bloqueio da linha do usuário) |
+
+As funções recebem a hora (`p_now`) por parâmetro para serem testáveis.

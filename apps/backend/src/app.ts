@@ -21,6 +21,7 @@ export function toApiRequest(req: Request, requestId: string): ApiRequest {
     query: req.query as ApiRequest['query'],
     headers: flattenHeaders(req),
     body: req.body as unknown,
+    ...((req as Request & { rawBody?: string }).rawBody !== undefined ? { rawBody: (req as Request & { rawBody?: string }).rawBody as string } : {}),
     ip: req.ip ?? 'desconhecido',
     requestId,
   };
@@ -48,7 +49,16 @@ export function createApp(deps: { core: ApiCore; config: Config; openapi: Record
   }
 
   app.use(helmet());
-  app.use(express.json({ limit: `${config.bodyLimitKb}kb`, type: ['application/json', 'application/*+json'] }));
+  app.use(
+    express.json({
+      limit: `${config.bodyLimitKb}kb`,
+      type: ['application/json', 'application/*+json'],
+      // Guarda o corpo original: webhooks de pagamento precisam dele para conferir a assinatura.
+      verify: (req: unknown, _res: unknown, buf: Buffer) => {
+        (req as { rawBody?: string }).rawBody = buf.toString('utf8');
+      },
+    }),
+  );
 
   app.use((req: Request, res: Response, next: NextFunction) => {
     const requestId = newRequestId();

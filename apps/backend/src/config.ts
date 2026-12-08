@@ -30,6 +30,8 @@ const envSchema = z.object({
   CORS_ALLOWED_ORIGINS: withDefault(z.string(), ''),
   TRUST_PROXY: withDefault(z.coerce.number().int().min(0).max(10), 0),
   BODY_LIMIT_KB: withDefault(z.coerce.number().int().min(1).max(1024), 32),
+  /** Quanto tempo um pedido pendente espera pelo pagamento antes de vencer. */
+  ORDER_TTL_HOURS: withDefault(z.coerce.number().int().min(1).max(720), 48),
   LOG_LEVEL: withDefault(z.enum(['debug', 'info', 'warn', 'error', 'silent']), 'info'),
   SWAGGER_ENABLED: opt(bool),
 
@@ -72,6 +74,7 @@ export interface Config {
   extraOrigins: string[];
   trustProxy: number;
   bodyLimitKb: number;
+  orderTtlHours: number;
   logLevel: LogLevel;
   swaggerEnabled: boolean;
   smtp: { host: string; port: number; secure: boolean; user?: string; password?: string } | null;
@@ -173,6 +176,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     extraOrigins,
     trustProxy: e.TRUST_PROXY,
     bodyLimitKb: e.BODY_LIMIT_KB,
+    orderTtlHours: e.ORDER_TTL_HOURS,
     logLevel: e.LOG_LEVEL,
     // Documentação interativa só aparece por padrão fora de produção.
     swaggerEnabled: e.SWAGGER_ENABLED ?? !production,

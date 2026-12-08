@@ -309,7 +309,8 @@ describe('banco: constraints e integridade', { skip }, () => {
         `insert into payments (order_id, provider, provider_payment_id, method, status, amount_cents, paid_at) values ('${orderId}', '${provider}', '${pid}', 'PIX', '${status}', 100, ${paid})`;
       accepts(ins('ASAAS', 'pay_1'));
       rejects(ins('ASAAS', 'pay_1'), 'payments_provider_provider_payment_id_key');
-      accepts(ins('MERCADO_PAGO', 'pay_1'));
+      accepts(ins('MERCADO_PAGO', 'pay_1', 'FAILED'));
+      rejects(ins('MERCADO_PAGO', 'pay_9'), 'payments_one_pending_per_order_idx'); // um pagamento pendente por pedido (migração 0005)
       rejects(ins('ASAAS', 'pay_2', 'CONFIRMED'), 'payments_confirmed_check');
       accepts(ins('ASAAS', 'pay_2', 'CONFIRMED', 'now()'));
       rejects(`insert into payments (order_id, provider, provider_payment_id, method, amount_cents) values ('${orderId}', 'ASAAS', 'neg', 'PIX', -1)`, 'payments_amount_check');

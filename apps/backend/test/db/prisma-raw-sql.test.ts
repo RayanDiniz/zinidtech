@@ -20,13 +20,13 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
   });
   after(() => db?.drop());
 
-  const files = ['auth-repositories.ts', 'catalog-repositories.ts', 'exam-repositories.ts'];
+  const files = ['auth-repositories.ts', 'catalog-repositories.ts', 'exam-repositories.ts', 'order-repositories.ts'];
   const sources = files.map((f) => readFileSync(join(backendRoot, 'src', 'infra', 'prisma', f), 'utf8'));
   const source = sources.join('\n');
   const statements = [...source.matchAll(/\$(?:queryRaw|executeRaw)(?:<[^`]*>)?`([^`]*)`/g)].map((m) => (m[1] as string).replace(/\$\{[^}]*\}/g, 'NULL').trim());
 
   it('encontra todas as consultas brutas esperadas', () => {
-    assert.ok(statements.length >= 20, `só ${statements.length} consultas extraídas`);
+    assert.ok(statements.length >= 30, `só ${statements.length} consultas extraídas`);
   });
 
   it('cada consulta é válida contra o esquema migrado (nomes e tipos)', () => {
@@ -60,7 +60,11 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
       CourseModule: ['courseId', 'position', 'title', 'description', 'lessons'],
       LessonAttachment: ['lessonId', 'name', 'storageKey', 'mimeType', 'sizeBytes', 'createdAt'],
       LessonProgress: ['enrollmentId', 'lessonId', 'completedAt', 'lastPositionSeconds'],
-      Enrollment: ['userId', 'courseId', 'status', 'expiresAt', 'startedAt', 'accessType', 'course'],
+      Enrollment: ['userId', 'courseId', 'status', 'expiresAt', 'startedAt', 'accessType', 'course', 'source', 'cancelledAt', 'grantedById', 'orderItem', 'createdAt'],
+      Order: ['userId', 'status', 'totalCents', 'currency', 'paidAt', 'cancelledAt', 'expiresAt', 'createdAt', 'items', 'payments'],
+      OrderItem: ['orderId', 'courseId', 'titleSnapshot', 'unitPriceCents'],
+      Payment: ['orderId', 'provider', 'providerPaymentId', 'method', 'status', 'amountCents', 'paidAt', 'expiresAt', 'paymentData', 'createdAt'],
+      PaymentWebhookEvent: ['provider', 'providerEventId', 'eventType', 'paymentId', 'payload', 'signatureValid', 'status', 'errorMessage'],
       Category: ['slug', 'name', 'description', 'sortOrder', 'isActive'],
       Instructor: ['name', 'bio', 'photoUrl'],
       Exam: ['courseId', 'title', 'description', 'passingGrade', 'maxAttempts', 'timeLimitMinutes', 'status', 'createdAt', 'updatedAt', 'questions', 'attempts'],

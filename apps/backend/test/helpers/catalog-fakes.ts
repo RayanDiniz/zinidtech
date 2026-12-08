@@ -4,7 +4,7 @@ import type {
   LearnerOutline, LearningRepository, LessonRecord, LessonWrite, ModuleRecord, WriteOutcome,
 } from '../../src/ports.ts';
 
-interface CourseRow extends CourseWrite {
+export interface CourseRow extends CourseWrite {
   id: string;
   status: CourseStatus;
   publishedAt: Date | null;
@@ -12,7 +12,10 @@ interface CourseRow extends CourseWrite {
 }
 interface ModRow { id: string; courseId: string; title: string; description: string | null; position: number }
 interface LessonRow extends LessonWrite { id: string; moduleId: string; position: number }
-interface EnrollRow { id: string; userId: string; courseId: string; status: 'ACTIVE' | 'SUSPENDED' | 'EXPIRED' | 'CANCELLED'; accessType: 'LIFETIME' | 'TEMPORARY'; startedAt: Date; expiresAt: Date | null }
+export interface EnrollRow {
+  id: string; userId: string; courseId: string; status: 'ACTIVE' | 'SUSPENDED' | 'EXPIRED' | 'CANCELLED'; accessType: 'LIFETIME' | 'TEMPORARY'; startedAt: Date; expiresAt: Date | null;
+  source?: 'PAYMENT' | 'ADMIN'; grantedById?: string | null; orderItemId?: string | null; cancelledAt?: Date | null;
+}
 interface ProgRow { enrollmentId: string; lessonId: string; completedAt: Date | null; pos: number }
 
 /** Armazenamento em memória que imita as regras do banco (testadas à parte no PostgreSQL real). */

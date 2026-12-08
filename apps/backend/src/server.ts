@@ -6,6 +6,8 @@ import { createPrisma } from './infra/prisma/client.ts';
 import { createArgon2Hasher } from './infra/argon2-hasher.ts';
 import { createCatalogRepository, createLearningRepository } from './infra/prisma/catalog-repositories.ts';
 import { createExamRepository } from './infra/prisma/exam-repositories.ts';
+import { createOrderRepository } from './infra/prisma/order-repositories.ts';
+import { createGatewayRegistry } from './payments/registry.ts';
 import { createAuditLog, createAuthRepository, createUserRepository } from './infra/prisma/auth-repositories.ts';
 import { CpfProtector } from './security/cpf-protection.ts';
 import { createAuthenticator } from './modules/auth/service.ts';
@@ -53,11 +55,18 @@ async function main(): Promise<void> {
     },
   };
 
+  const catalogRepo = createCatalogRepository(prisma);
+  const orderRepo = createOrderRepository(prisma);
+  // Nenhum gateway de pagamento está implementado ainda: sem adaptador, gerar pagamento responde 503 e webhooks, 404.
+  const gateways = createGatewayRegistry([]);
+
   const { routes, openapi } = buildRoutes({
     auth: authDeps,
-    catalog: { catalog: createCatalogRepository(prisma), audit, log, now: () => new Date() },
+    catalog: { catalog: catalogRepo, audit, log, now: () => new Date() },
     learning: { learning: createLearningRepository(prisma), now: () => new Date() },
     exams: { exams: createExamRepository(prisma), learning: createLearningRepository(prisma), audit, log, now: () => new Date() },
+    orders: { orders: orderRepo, catalog: catalogRepo, gateways, cpf, audit, log, now: () => new Date(), orderTtlHours: config.orderTtlHours },
+    enrollments: { orders: orderRepo, catalog: catalogRepo, audit, log, now: () => new Date() },
     users: { auth: authRepo, users: createUserRepository(prisma), audit, cpf, log },
     contact: {
       contacts: createContactRepository(prisma),

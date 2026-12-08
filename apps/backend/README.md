@@ -2,7 +2,7 @@
 
 API REST centralizada (`api.zinidtech.com.br`), compartilhada pelo site institucional e pela Academy.
 
-**Estado (Fase 7):** base da API, banco de dados, autenticação e usuários, cursos, módulos, aulas e progresso, **avaliações**. Implementados: configuração, formato de resposta e erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro, confirmação de e-mail, login, refresh com rotação, logout, recuperação e troca de senha, perfil, histórico de sessões, RBAC, administração de usuários, vitrine de cursos, administração do catálogo e progresso do aluno com a regra dos 80%, avaliações com correção no servidor. **Não existem ainda:** matrículas, pedidos, pagamentos, certificados, envio de arquivos e vídeo.
+**Estado (Fase 8):** base da API, banco de dados, autenticação e usuários, cursos, módulos, aulas e progresso, **avaliações**. Implementados: configuração, formato de resposta e erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro, confirmação de e-mail, login, refresh com rotação, logout, recuperação e troca de senha, perfil, histórico de sessões, RBAC, administração de usuários, vitrine de cursos, administração do catálogo e progresso do aluno com a regra dos 80%, avaliações com correção no servidor, pedidos, webhooks, reembolso total e matrículas (**núcleo sem gateway real**: pagar responde 503 até existir o adaptador do Inter). **Não existem ainda:** gateway/adaptador Inter, cartão, certificados, envio de arquivos e vídeo.
 
 **Stack:** Node.js 22.18+ (executa TypeScript direto), Express 5, Prisma 6, PostgreSQL 16, Zod, Argon2, Helmet, Nodemailer, Swagger UI.
 
@@ -19,7 +19,7 @@ API REST centralizada (`api.zinidtech.com.br`), compartilhada pelo site instituc
 | Regras do contato idênticas às do navegador | testado (comparação direta com `validation.js`) |
 | Checagem de tipos | passou, **com stubs** no lugar de Express, Helmet, Swagger UI, Nodemailer e Prisma Client (não instalados no ambiente) |
 | Camada Express (`src/app.ts`) e seus testes (`test/express/`) | **não executados** |
-| Prisma Client / repositórios (`src/infra/prisma`, inclusive `auth-repositories.ts` e `catalog-repositories.ts` e `exam-repositories.ts`) | **não executados** (conferidos só contra o `schema.prisma`; as funções SQL que eles chamam foram testadas) |
+| Prisma Client / repositórios (`src/infra/prisma`, inclusive `auth-repositories.ts` e `catalog-repositories.ts` e `exam-repositories.ts` e `order-repositories.ts`) | **não executados** (conferidos só contra o `schema.prisma`; as funções SQL que eles chamam foram testadas) |
 | Argon2id real (`src/infra/argon2-hasher.ts`) e script `create-admin` | **não executados** (pacote `argon2` não instalado no ambiente) |
 | `prisma validate` / `generate` / `migrate deploy` | **não executados** |
 | Envio de e-mail (SMTP) | **não executado** |

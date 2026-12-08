@@ -1,6 +1,6 @@
 # Instalação (ambiente de desenvolvimento)
 
-Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4), a autenticação (Fase 5), os cursos e o progresso (Fase 6) e as avaliações (Fase 7). A Academy e os demais domínios da API ainda não existem.
+Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4), a autenticação (Fase 5), os cursos e o progresso (Fase 6) as avaliações (Fase 7) e pedidos e matrículas (Fase 8, sem gateway real). A Academy e os demais domínios da API ainda não existem.
 
 ## Requisitos
 

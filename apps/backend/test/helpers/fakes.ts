@@ -8,6 +8,9 @@ import { createAuthenticator } from '../../src/modules/auth/service.ts';
 import { CpfProtector } from '../../src/security/cpf-protection.ts';
 import { FakeCatalogStore } from './catalog-fakes.ts';
 import { FakeExamStore } from './exam-fakes.ts';
+import { FakeOrderStore } from './order-fakes.ts';
+import { FakeGateway } from './fake-gateway.ts';
+import { createGatewayRegistry } from '../../src/payments/registry.ts';
 import { FakeAudit, FakeAuthRepo, FakeHasher } from './auth-fakes.ts';
 
 export const SERVICES: PublicService[] = [
@@ -81,6 +84,8 @@ export interface Harness {
   authRepo: FakeAuthRepo;
   store: FakeCatalogStore;
   examStore: FakeExamStore;
+  orderStore: FakeOrderStore;
+  gateway: FakeGateway;
   audit: FakeAudit;
   hasher: FakeHasher;
   /** Aguarda os envios de e-mail feitos em segundo plano. */
@@ -91,7 +96,7 @@ export interface Harness {
   post(body: unknown, opts?: Partial<ApiRequest>): Promise<ApiResponse>;
 }
 
-export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?: number; mailer?: boolean; swagger?: boolean; healthTimeoutMs?: number } = {}): Harness {
+export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?: number; mailer?: boolean; gateway?: boolean; swagger?: boolean; healthTimeoutMs?: number } = {}): Harness {
   const clock = { t: Date.UTC(2026, 0, 1, 12, 0, 0) };
   const logs: Harness['logs'] = [];
   const log: Logger = {
@@ -111,6 +116,9 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const cpf = new CpfProtector({ encryptionKeyBase64: Buffer.alloc(32, 1).toString('base64'), hashKeyBase64: Buffer.alloc(32, 2).toString('base64') });
   const store = new FakeCatalogStore(clock);
   const examStore = new FakeExamStore(store);
+  const orderStore = new FakeOrderStore(store, authRepo);
+  const gateway = new FakeGateway(() => new Date(clock.t));
+  const gateways = createGatewayRegistry(over.gateway === false ? [] : [gateway]);
   const pending: Promise<unknown>[] = [];
   const authDeps = {
     auth: authRepo,
@@ -143,6 +151,8 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
     catalog: { catalog: store, audit, log, now: () => new Date(clock.t) },
     learning: { learning: store, now: () => new Date(clock.t) },
     exams: { exams: examStore, learning: store, audit, log, now: () => new Date(clock.t) },
+    orders: { orders: orderStore, catalog: store, gateways, cpf, audit, log, now: () => new Date(clock.t), orderTtlHours: 48 },
+    enrollments: { orders: orderStore, catalog: store, audit, log, now: () => new Date(clock.t) },
     contact: {
       contacts,
       services,
@@ -166,7 +176,7 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const call = (method: string, path: string, opts: Partial<ApiRequest> = {}): Promise<ApiResponse> =>
     core.handle({ method, path, query: {}, headers: {}, body: undefined, ip: '203.0.113.7', requestId: `req-${++n}`, ...opts });
   return {
-    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, store, examStore, audit, hasher,
+    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, store, examStore, orderStore, gateway, audit, hasher,
     flush: async () => void (await Promise.allSettled(pending.splice(0))),
     post: (body, opts = {}) => call('POST', '/api/v1/contact', { headers: { 'content-type': 'application/json', origin: 'https://zinidtech.com.br' }, body, ...opts }),
   };

@@ -101,6 +101,7 @@ enum OrderStatus {
 enum PaymentProvider {
   ASAAS
   MERCADO_PAGO
+  INTER
 
   @@map("payment_provider")
 }
@@ -442,6 +443,7 @@ model Order {
   currency    String      @default("BRL") @db.Char(3)
   paidAt      DateTime?   @map("paid_at") @db.Timestamptz(6)
   cancelledAt DateTime?   @map("cancelled_at") @db.Timestamptz(6)
+  expiresAt   DateTime?   @map("expires_at") @db.Timestamptz(6)
   createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt   DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   user        User        @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -477,11 +479,14 @@ model Payment {
   status            PaymentStatus         @default(PENDING)
   amountCents       Int                   @map("amount_cents")
   paidAt            DateTime?             @map("paid_at") @db.Timestamptz(6)
+  paymentData       Json                  @default("{}") @map("payment_data")
+  expiresAt         DateTime?             @map("expires_at") @db.Timestamptz(6)
   createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime              @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   order             Order                 @relation(fields: [orderId], references: [id], onDelete: Restrict)
   webhookEvents     PaymentWebhookEvent[]
 
+  // O índice único parcial (um pagamento PENDING por pedido) existe só no SQL.
   @@unique([provider, providerPaymentId])
   @@index([orderId])
   @@index([status])
