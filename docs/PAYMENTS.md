@@ -54,6 +54,28 @@ Passo a passo para quem tem a conta (o assistente não consegue fazer isto):
 4. Crie um pedido e gere o PIX; confira se `pixCopiaECola` vem na resposta. Simule o pagamento no sandbox (o Inter oferece simulação) e confira: webhook recebido, pedido `PAID`, matrícula ativa.
 5. Teste reembolso, cancelamento e uma notificação repetida. Se algo divergir do esperado, **o ajuste é no adaptador**; me envie a resposta do Inter **sem** dados pessoais, segredos ou certificados.
 
+## Decisão sobre o gateway (2026-12-09)
+
+O atendimento do Banco Inter respondeu ao responsável pelo projeto que, **por enquanto, o Inter não disponibiliza a API para clientes MEI**. Portanto o adaptador do Inter (`src/payments/inter/`) **não pode ser usado** com a conta atual: ele fica no código, desativado (só liga com as variáveis `INTER_*`). O candidato escolhido para o próximo adaptador é o **Mercado Pago** (o responsável já tem conta); o Asaas segue como alternativa. **Nenhum adaptador do Mercado Pago foi escrito ainda** e depende de autorização.
+
+Taxas citadas em pesquisa (a confirmar no painel do Mercado Pago para a conta, podem mudar e variar para MEI): PIX 0,99%; cartão de crédito de 4,98% (recebimento na hora) a cerca de 2,95% (30 dias); boleto R$ 3,49. Asaas (informação divergente entre fontes): R$ 2,15 por PIX ou boleto; cartão à vista R$ 0,49 + 2,99%.
+
+Pendência de negócio: a conta que recebe precisa estar ligada ao **CNPJ ativo** da empresa (a conta do Mercado Pago aberta num CNPJ já baixado não serve).
+
+## Preços iniciais sugeridos (exemplo, não validado)
+
+Sugestões de partida para a vitrine, com base numa pesquisa rápida de preços de cursos livres. **São opinião, não números validados**; o preço final é decisão do responsável e é cadastrado no painel/API em centavos (`priceCents`). Plano: entrar com preço baixo e subir depois, com depoimentos e alunos formados.
+
+| Curso (40 h cada) | Preço inicial | `priceCents` |
+|---|---|---|
+| Projetista FTTH | R$ 196,99 | 19699 |
+| Planilhas (Google Sheets, Excel e LibreOffice) | R$ 66,99 | 6699 |
+| Programação: Java | R$ 96,99 | 9699 |
+| Programação: JavaScript | R$ 96,99 | 9699 |
+| Programação: Python | R$ 96,99 | 9699 |
+
+Referências observadas: FTTH de R$ 80 a R$ 990 (maioria de R$ 315 a R$ 630); planilhas de grátis (Curso em Vídeo, 40 h) a R$ 297; programação com muito conteúdo grátis e certificado pago a partir de R$ 59,90. Em planilhas e programação o diferencial precisa ser conteúdo e suporte, não só preço.
+
 ## Rotas
 
 Aluno: `POST/GET /api/v1/me/orders`, `GET /me/orders/:id`, `POST /me/orders/:id/payments` (201 novo, 200 já existente), `POST /me/orders/:id/cancel`. Webhook: `POST /api/v1/webhooks/payments/:provider` (sem autenticação de usuário, CORS desativado). Administração: `GET /admin/orders`, `GET /admin/orders/:id`, `POST /admin/orders/:id/cancel`, `POST /admin/orders/:id/refund`, `GET/POST /admin/enrollments`, `GET/PATCH /admin/enrollments/:id`. Detalhes no Swagger (`/docs`) e em [`API.md`](API.md).
