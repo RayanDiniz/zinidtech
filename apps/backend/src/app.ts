@@ -29,7 +29,8 @@ export function toApiRequest(req: Request, requestId: string): ApiRequest {
 
 function send(res: Response, out: ApiResponse): void {
   for (const [k, v] of Object.entries(out.headers)) res.setHeader(k, v);
-  if (out.body === null) res.status(out.status).end();
+  if (out.file !== undefined) res.status(out.status).type(out.file.contentType).send(Buffer.from(out.file.data));
+  else if (out.body === null) res.status(out.status).end();
   else res.status(out.status).json(out.body);
 }
 

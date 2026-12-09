@@ -16,9 +16,17 @@ export interface ApiRequest {
   requestId: string;
 }
 
+/** Resposta que não é JSON (ex.: PDF). */
+export interface FileBody {
+  contentType: string;
+  data: Uint8Array;
+}
+
 export interface ApiResponse {
   status: number;
   body: Envelope | null;
+  /** Se presente, é enviado no lugar do JSON. */
+  file?: FileBody;
   headers: Record<string, string>;
 }
 
@@ -42,7 +50,9 @@ export interface HandlerContext {
 
 export interface HandlerResult {
   status?: number;
-  body: Envelope;
+  /** Corpo JSON; use `null` junto com `file`. */
+  body: Envelope | null;
+  file?: FileBody;
   headers?: Record<string, string>;
 }
 

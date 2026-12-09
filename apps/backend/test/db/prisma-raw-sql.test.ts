@@ -20,7 +20,7 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
   });
   after(() => db?.drop());
 
-  const files = ['auth-repositories.ts', 'catalog-repositories.ts', 'exam-repositories.ts', 'order-repositories.ts'];
+  const files = ['auth-repositories.ts', 'catalog-repositories.ts', 'exam-repositories.ts', 'order-repositories.ts', 'certificate-repositories.ts'];
   const sources = files.map((f) => readFileSync(join(backendRoot, 'src', 'infra', 'prisma', f), 'utf8'));
   const source = sources.join('\n');
   const statements = [...source.matchAll(/\$(?:queryRaw|executeRaw)(?:<[^`]*>)?`([^`]*)`/g)].map((m) => (m[1] as string).replace(/\$\{[^}]*\}/g, 'NULL').trim());
@@ -71,6 +71,7 @@ describe('SQL bruto dos repositórios Prisma x banco real', { skip }, () => {
       ExamQuestion: ['examId', 'statement', 'weight', 'position', 'options'],
       ExamOption: ['questionId', 'text', 'isCorrect', 'position'],
       ExamAttempt: ['examId', 'enrollmentId', 'attemptNumber', 'status', 'startedAt', 'submittedAt', 'grade', 'passed', 'answers', 'enrollment'],
+      Certificate: ['code', 'userId', 'courseId', 'holderName', 'courseTitle', 'workloadHours', 'status', 'issuedAt', 'revokedAt', 'revokedReason', 'attempt'],
       ExamAnswer: ['attemptId', 'questionId', 'optionId', 'isCorrect'],
     };
     for (const [m, list] of Object.entries(need)) for (const f of list) assert.ok(fields(m).has(f), `${m}.${f}`);

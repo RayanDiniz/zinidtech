@@ -9,6 +9,7 @@ import { CpfProtector } from '../../src/security/cpf-protection.ts';
 import { FakeCatalogStore } from './catalog-fakes.ts';
 import { FakeExamStore } from './exam-fakes.ts';
 import { FakeOrderStore } from './order-fakes.ts';
+import { FakeCertStore } from './cert-fakes.ts';
 import { FakeGateway } from './fake-gateway.ts';
 import { createGatewayRegistry } from '../../src/payments/registry.ts';
 import { FakeAudit, FakeAuthRepo, FakeHasher } from './auth-fakes.ts';
@@ -85,6 +86,7 @@ export interface Harness {
   store: FakeCatalogStore;
   examStore: FakeExamStore;
   orderStore: FakeOrderStore;
+  certStore: FakeCertStore;
   gateway: FakeGateway;
   audit: FakeAudit;
   hasher: FakeHasher;
@@ -117,6 +119,7 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const store = new FakeCatalogStore(clock);
   const examStore = new FakeExamStore(store);
   const orderStore = new FakeOrderStore(store, authRepo);
+  const certStore = new FakeCertStore(store, examStore, orderStore, authRepo);
   const gateway = new FakeGateway(() => new Date(clock.t));
   const gateways = createGatewayRegistry(over.gateway === false ? [] : [gateway]);
   const pending: Promise<unknown>[] = [];
@@ -153,6 +156,7 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
     exams: { exams: examStore, learning: store, audit, log, now: () => new Date(clock.t) },
     orders: { orders: orderStore, catalog: store, gateways, cpf, audit, log, now: () => new Date(clock.t), orderTtlHours: 48 },
     enrollments: { orders: orderStore, catalog: store, audit, log, now: () => new Date(clock.t) },
+    certificates: { certs: certStore, audit, log, now: () => new Date(clock.t), academyOrigin: 'https://cursos.zinidtech.com.br' },
     contact: {
       contacts,
       services,
@@ -176,7 +180,7 @@ export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?:
   const call = (method: string, path: string, opts: Partial<ApiRequest> = {}): Promise<ApiResponse> =>
     core.handle({ method, path, query: {}, headers: {}, body: undefined, ip: '203.0.113.7', requestId: `req-${++n}`, ...opts });
   return {
-    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, store, examStore, orderStore, gateway, audit, hasher,
+    core, openapi, contacts, mailer, services, health, logs, clock, call, authRepo, store, examStore, orderStore, certStore, gateway, audit, hasher,
     flush: async () => void (await Promise.allSettled(pending.splice(0))),
     post: (body, opts = {}) => call('POST', '/api/v1/contact', { headers: { 'content-type': 'application/json', origin: 'https://zinidtech.com.br' }, body, ...opts }),
   };

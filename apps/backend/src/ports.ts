@@ -619,3 +619,35 @@ export interface GatewayRegistry {
   byProvider(provider: string): PaymentGateway | undefined;
   forMethod(method: PaymentMethod): PaymentGateway | undefined;
 }
+
+// ---------------------------------------------------------------------------
+// Certificados (Fase 9)
+// ---------------------------------------------------------------------------
+export type CertificateStatus = 'ISSUED' | 'REVOKED';
+export interface CertificateRecord {
+  id: string;
+  code: string;
+  userId: string;
+  courseId: string;
+  holderName: string;
+  courseTitle: string;
+  workloadHours: number;
+  status: CertificateStatus;
+  issuedAt: Date;
+  /** Data de conclusão: a da avaliação aprovada que habilitou o certificado. */
+  completedAt: Date;
+  revokedAt: Date | null;
+  revokedReason: string | null;
+}
+export type IssueCertificateOutcome =
+  | { kind: 'created' | 'existing'; id: string }
+  | { kind: 'no_course' | 'no_access' | 'payment_required' | 'progress_insufficient' | 'no_exam' | 'exam_not_passed' | 'code_taken' };
+export interface CertificateRepository {
+  /** Confere as 5 condições de emissão e emite, tudo numa transação (função SQL `certificate_issue`). */
+  issue(input: { userId: string; courseId: string; code: string; now: Date }): Promise<IssueCertificateOutcome>;
+  findById(id: string): Promise<CertificateRecord | null>;
+  findByCode(code: string): Promise<CertificateRecord | null>;
+  listByUser(userId: string): Promise<CertificateRecord[]>;
+  list(filter: { status?: CertificateStatus; userId?: string; courseId?: string }, page: { skip: number; take: number }): Promise<{ items: CertificateRecord[]; total: number }>;
+  revoke(id: string, adminId: string, reason: string, now: Date): Promise<'ok' | 'not_found' | 'already_revoked'>;
+}

@@ -21,6 +21,8 @@ Três aplicações independentes (execução e implantação separadas) que comp
 - **academy-web**: site público da Academy, área do aluno e painel administrativo.
 - **backend**: API REST versionada (`/api/v1`), única fonte de verdade para regras de negócio.
 
+Certificados: o PDF e o QR Code são gerados no próprio backend, sem dependências (`modules/certificates`); a emissão é uma função SQL atômica.
+
 Regra central: toda decisão sensível (liberação de acesso, correção de provas, emissão de certificados, validação de webhooks) acontece **somente no backend**.
 
 ## 2. Estratégia de marcas

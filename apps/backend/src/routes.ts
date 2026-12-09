@@ -17,6 +17,8 @@ import { adminOrderRoutes, orderRoutes, paymentWebhookRoutes } from './modules/o
 import type { OrdersDeps } from './modules/orders/service.ts';
 import { adminEnrollmentRoutes } from './modules/enrollments/handlers.ts';
 import type { EnrollmentsDeps } from './modules/enrollments/service.ts';
+import { adminCertificateRoutes, certificateRoutes, publicCertificateRoutes } from './modules/certificates/handlers.ts';
+import type { CertificatesDeps } from './modules/certificates/service.ts';
 import { healthRoutes } from './modules/health/handlers.ts';
 import { siteRoutes } from './modules/site/handlers.ts';
 import type { HealthRepository, ServiceRepository, SettingsRepository } from './ports.ts';
@@ -30,6 +32,7 @@ export interface RouteDeps {
   exams: ExamsDeps;
   orders: OrdersDeps;
   enrollments: EnrollmentsDeps;
+  certificates: CertificatesDeps;
   services: ServiceRepository;
   settings: SettingsRepository;
   health: HealthRepository;
@@ -42,7 +45,7 @@ export interface RouteDeps {
 
 /**
  * Tabela única de rotas. A documentação OpenAPI nasce desta tabela.
- * Só entram rotas realmente implementadas (domínios futuros — certificados, painel... — não aparecem aqui).
+ * Só entram rotas realmente implementadas (domínios futuros — painel... — não aparecem aqui).
  */
 export function buildRoutes(deps: RouteDeps): { routes: Route[]; openapi: Record<string, unknown> } {
   const routes: Route[] = [
@@ -60,6 +63,9 @@ export function buildRoutes(deps: RouteDeps): { routes: Route[]; openapi: Record
     ...paymentWebhookRoutes(deps.orders),
     ...adminOrderRoutes(deps.orders),
     ...adminEnrollmentRoutes(deps.enrollments),
+    ...certificateRoutes(deps.certificates),
+    ...publicCertificateRoutes(deps.certificates),
+    ...adminCertificateRoutes(deps.certificates),
   ];
   let openapi: Record<string, unknown> = {};
   if (deps.swaggerEnabled) {

@@ -75,11 +75,12 @@ export function createCore(options: CoreOptions): ApiCore {
     body: ApiResponse['body'],
     headers: Record<string, string>,
     meta: { route: string; started: number },
+    file?: ApiResponse['file'],
   ): ApiResponse {
     const out: Record<string, string> = { 'Cache-Control': 'no-store', 'X-Request-Id': req.requestId, ...headers };
     // Cabeçalhos de log sem dado pessoal: padrão da rota (não o caminho real), status e duração.
     log.info('request', { method: req.method, route: meta.route, status, durationMs: now() - meta.started, requestId: req.requestId });
-    return { status, body, headers: out };
+    return { status, body, ...(file !== undefined ? { file } : {}), headers: out };
   }
 
   function errorResponse(req: ApiRequest, error: AppError, headers: Record<string, string>, meta: { route: string; started: number }): ApiResponse {
@@ -174,7 +175,7 @@ export function createCore(options: CoreOptions): ApiCore {
       }
       const result = await route.handler(req, principal === undefined ? { params: matched.params } : { params: matched.params, principal });
       const cache: Record<string, string> = route.cacheControl === undefined ? {} : { 'Cache-Control': route.cacheControl };
-      return respond(req, result.status ?? 200, result.body, { ...baseHeaders, ...rateHeaders, ...cache, ...(result.headers ?? {}) }, meta);
+      return respond(req, result.status ?? 200, result.body, { ...baseHeaders, ...rateHeaders, ...cache, ...(result.headers ?? {}) }, meta, result.file);
     } catch (err) {
       if (err instanceof AppError) return errorResponse(req, err, { ...baseHeaders, ...rateHeaders }, meta);
       // Erro inesperado: registra só o tipo/código (a mensagem pode conter dados do banco) e responde genérico.
