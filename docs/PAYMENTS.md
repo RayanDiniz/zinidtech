@@ -1,6 +1,6 @@
 # Pedidos, pagamentos e matrículas (Fase 8)
 
-**Estado:** o **núcleo neutro de gateway** está implementado em `apps/backend`: pedidos, registro de pagamentos, webhooks idempotentes, reembolso total, cancelamento, expiração e matrículas (por pagamento e por liberação administrativa). **Nenhum gateway real está implementado.** Enquanto não houver adaptador, gerar pagamento responde **503** e o webhook responde **404**; nenhum pagamento real é possível. O adaptador do **Banco Inter** (PIX e boleto) é uma etapa futura, a escrever a partir da documentação oficial e a validar no sandbox do Inter pelo responsável pelo projeto.
+**Estado:** o **núcleo neutro de gateway** está implementado em `apps/backend`: pedidos, registro de pagamentos, webhooks idempotentes, reembolso total, cancelamento, expiração e matrículas (por pagamento e por liberação administrativa). Há um **adaptador do Banco Inter só para PIX** (`src/payments/inter/`), escrito a partir do padrão da API Pix do Banco Central e de fontes públicas, porque a documentação oficial completa do Inter não pôde ser lida. **O adaptador NUNCA foi executado contra o Inter**: precisa ser validado no sandbox (seção [Validação no sandbox do Inter](#validação-no-sandbox-do-inter)). Sem as variáveis `INTER_*`, nenhum gateway é registrado: gerar pagamento responde **503** e o webhook **404**. **Boleto não está implementado.**
 
 As regras, as rotas e as funções SQL (em PostgreSQL 16 real) são testadas. **Não foram executados** neste desenvolvimento: o repositório Prisma (`src/infra/prisma/order-repositories.ts`), a camada Express, o SMTP, o Argon2 e o Docker. Veja [O que não foi verificado](#o-que-não-foi-verificado).
 
@@ -8,8 +8,9 @@ As regras, as rotas e as funções SQL (em PostgreSQL 16 real) são testadas. **
 
 | Existe | Não existe (e por quê) |
 |---|---|
-| Pedido de 1 a 10 cursos; preço calculado no servidor (`effectivePrice`, o mesmo da vitrine, com promoção) e fixado no pedido | **Gateway real / adaptador Inter**: etapa futura, depende de certificado mTLS e credenciais OAuth do Inter e de validação em sandbox |
-| Interface `PaymentGateway` (criar cobrança, consultar, cancelar, reembolsar, validar webhook) e registro de adaptadores | **Cartão de crédito**: o Inter provavelmente oferece só PIX e boleto (não verificado); o método existe no contrato, sem adaptador que o atenda |
+| Pedido de 1 a 10 cursos; preço calculado no servidor (`effectivePrice`, o mesmo da vitrine, com promoção) e fixado no pedido | **Boleto no Inter** (API de Cobrança v3): o formato dela não foi verificado; o adaptador atende só PIX |
+| **Adaptador Inter (PIX)**: cobrança imediata (`PUT /pix/v2/cob/{txid}`), consulta, cancelamento, devolução total, token OAuth com mTLS e renovação, webhook por token na URL; testado só contra um Inter **simulado** | |
+| Interface `PaymentGateway` (criar cobrança, consultar, cancelar, reembolsar, validar webhook) e registro de adaptadores | **Cartão de crédito**: o Inter provavelmente oferece só PIX e boleto (não verificado); o método existe no contrato, sem adaptador que o atenda (responde 503) |
 | Webhook idempotente por (provedor, id do evento), confirmando **sempre por consulta ao gateway** | **Reembolso parcial**: só reembolso total (sem tabela de reembolsos) |
 | Pedido gratuito (total 0): pago e matriculado na hora | **Expiração por tarefa agendada**: a expiração é "preguiçosa" (acontece quando o próprio aluno consulta/cria pedido); não há cron |
 | Reembolso total (gateway primeiro, depois o banco), cancelamento de pedido pendente, expiração (`ORDER_TTL_HOURS`, padrão 48 h) | **Política de reembolso / direito de arrependimento (CDC, 7 dias)**: não aplicada automaticamente; reembolso é decisão do administrador |
@@ -32,19 +33,43 @@ As regras, as rotas e as funções SQL (em PostgreSQL 16 real) são testadas. **
 
 **Privacidade.** O CPF do pagador é descriptografado só no momento da chamada ao gateway e **nunca** é registrado em log. Aos alunos não são expostos ids do gateway; as instruções de pagamento (PIX copia e cola, linha digitável) só aparecem enquanto o pagamento está pendente. Credenciais ficam só em variáveis de ambiente/arquivos fora do repositório.
 
+## Adaptador do Banco Inter (PIX)
+
+Arquivos: `src/payments/inter/gateway.ts` (regras e chamadas), `transport.ts` (HTTPS com certificado de cliente), `from-config.ts`; script `npm run inter:webhook`.
+
+- **Autenticação:** OAuth 2.0 `client_credentials` com o certificado mTLS da integração; token guardado em memória (o Inter limita o endpoint de token, então ele é reaproveitado) e renovado ao vencer ou ao receber 401.
+- **Cobrança:** `PUT /pix/v2/cob/{txid}` com `txid` de 32 caracteres derivado da chave de idempotência (repetir a chamada devolve a mesma cobrança), valor em reais com 2 casas montado **sem ponto flutuante**, prazo igual ao do pedido, `devedor` só quando há CPF válido.
+- **Confirmação:** o estado vem de `GET /pix/v2/cob/{txid}`. `CONCLUIDA` só confirma se houver o registro do Pix recebido, e o valor considerado é o **efetivamente pago** (divergência do pedido é sinalizada pelo núcleo). Situação desconhecida gera erro, nunca palpite.
+- **Webhook:** o Inter **não assina** as notificações. A autenticidade é um **segredo na URL** (`?token=`, `INTER_WEBHOOK_TOKEN`, 32+ caracteres, comparado em tempo constante); o corpo nunca decide, o estado é sempre consultado. O Inter também autentica por certificado de cliente na camada TLS, mas isso não é verificado aqui (a API roda atrás de proxy). Devolução recebe id de evento próprio. Notificações com vários Pix geram vários eventos.
+- **Reembolso:** devolução total (`PUT /pix/v2/pix/{e2eId}/devolucao/{id}`), só com exatamente um Pix recebido; parcial é recusado. Se o Inter responder `EM_PROCESSAMENTO`, o pedido já é marcado como reembolsado (a conclusão não é acompanhada).
+- **Privacidade:** mensagens de erro têm só o código HTTP e o título do erro, sem o corpo da resposta; o evento gravado não inclui dados do pagador.
+
+### Validação no sandbox do Inter
+
+Passo a passo para quem tem a conta (o assistente não consegue fazer isto):
+
+1. No Internet Banking PJ: Soluções para sua empresa → Nova integração, marcando as permissões de **Pix** (cobrança imediata, consulta, devolução, webhook). Baixe o `.crt` e o `.key`, ative a integração e guarde os arquivos **fora do repositório**. Cadastre uma chave Pix na conta.
+2. Preencha as variáveis `INTER_*` (ver `.env.example`) com `INTER_ENV=sandbox`; gere `INTER_WEBHOOK_TOKEN` com `openssl rand -hex 32`.
+3. Suba a API e rode `PUBLIC_URL=https://<url pública https> npm run inter:webhook -w apps/backend` (o Inter exige https acessível pela internet).
+4. Crie um pedido e gere o PIX; confira se `pixCopiaECola` vem na resposta. Simule o pagamento no sandbox (o Inter oferece simulação) e confira: webhook recebido, pedido `PAID`, matrícula ativa.
+5. Teste reembolso, cancelamento e uma notificação repetida. Se algo divergir do esperado, **o ajuste é no adaptador**; me envie a resposta do Inter **sem** dados pessoais, segredos ou certificados.
+
 ## Rotas
 
 Aluno: `POST/GET /api/v1/me/orders`, `GET /me/orders/:id`, `POST /me/orders/:id/payments` (201 novo, 200 já existente), `POST /me/orders/:id/cancel`. Webhook: `POST /api/v1/webhooks/payments/:provider` (sem autenticação de usuário, CORS desativado). Administração: `GET /admin/orders`, `GET /admin/orders/:id`, `POST /admin/orders/:id/cancel`, `POST /admin/orders/:id/refund`, `GET/POST /admin/enrollments`, `GET/PATCH /admin/enrollments/:id`. Detalhes no Swagger (`/docs`) e em [`API.md`](API.md).
 
 ## Decisões do projeto (não vêm da especificação)
 
-- Gateway neutro agora, adaptador Inter depois (a conta do responsável é Banco Inter PJ; Asaas e Mercado Pago não serão usados).
+- Gateway neutro, com adaptador do Banco Inter só para PIX (a conta do responsável é Banco Inter PJ; Asaas e Mercado Pago não serão usados). Boleto fica para depois.
+- Autenticidade do webhook por segredo na URL, por falta de assinatura no Inter.
 - Prazo de pedido pendente: 48 h (`ORDER_TTL_HOURS`, de 1 a 720).
 - Reembolso apenas total; expiração preguiçosa; pagamento tardio em pedido vencido libera acesso.
 
 ## O que não foi verificado
 
-- Nenhuma chamada real a gateway. O **formato do webhook e a verificação de autenticidade do Inter não foram verificados**; o adaptador deve ser escrito conforme a documentação oficial e validado no sandbox. O `FakeGateway` dos testes existe só em `test/` e não faz parte do produto.
+- **Nenhuma chamada real ao Inter.** Os testes usam um Inter simulado escrito por mim com as mesmas suposições do adaptador, então **não provam** que o Inter responde assim. Não verificados na documentação oficial (página só em parte legível): nomes exatos dos escopos do token, formato do corpo do token, formato do callback de Pix, códigos HTTP de repetição de `txid` e de devolução, e o comportamento de `EM_PROCESSAMENTO` na devolução. O `FakeGateway` dos testes existe só em `test/`.
+- Uma fonte de terceiros afirma que a API do Inter **não vale para conta MEI**: confirme com o Inter se a conta do CNPJ tem acesso à API antes de investir tempo.
+- `INTER_CERT_FILE`/`INTER_KEY_FILE` são lidos na subida da API; o transporte mTLS (`node:https`) nunca foi executado. O certificado vale cerca de 1 ano (sandbox: menos); renová-lo é tarefa manual.
 - O repositório Prisma (`order-repositories.ts`) não foi executado: as funções SQL que ele chama foram testadas em PostgreSQL real, e um teste confere os nomes e tipos do SQL bruto e dos campos contra o banco e o `schema.prisma`.
 - Camada Express (captura do corpo bruto `rawBody` para assinaturas), Argon2, SMTP e Docker não executados.
 - Política de reembolso e direito de arrependimento (CDC) são questões jurídicas/comerciais em aberto.

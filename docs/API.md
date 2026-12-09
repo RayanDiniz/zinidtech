@@ -1,6 +1,6 @@
 # Estratégia da API
 
-**Estado (Fase 8):** a base da API (Fase 4), a **autenticação e usuários (Fase 5)**, **cursos, módulos, aulas e progresso (Fase 6)** **avaliações (Fase 7)** e **pedidos, pagamentos e matrículas (Fase 8, núcleo sem gateway real)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários, vitrine de cursos, administração do catálogo, progresso do aluno e avaliações. **Certificados e painel ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md); catálogo e progresso em [`COURSES.md`](COURSES.md); avaliações em [`EXAMS.md`](EXAMS.md); pedidos e pagamentos em [`PAYMENTS.md`](PAYMENTS.md).
+**Estado (Fase 8):** a base da API (Fase 4), a **autenticação e usuários (Fase 5)**, **cursos, módulos, aulas e progresso (Fase 6)** **avaliações (Fase 7)** e **pedidos, pagamentos e matrículas (Fase 8, adaptador Inter só PIX ainda não validado no Inter)** estão implementadas em `apps/backend`: formato de resposta, erros, CORS, limites de requisições, paginação, OpenAPI/Swagger, saúde, site institucional, contato, cadastro/login/sessões/recuperação de senha, perfil e administração de usuários, vitrine de cursos, administração do catálogo, progresso do aluno e avaliações. **Certificados e painel ainda não existem**; respondem 404 até suas fases. O núcleo é testado; a camada Express, o acesso ao banco via Prisma e o Argon2 **não foram executados** (ver [Limitações](#limitações)). Detalhes de segurança em [`AUTHENTICATION.md`](AUTHENTICATION.md); catálogo e progresso em [`COURSES.md`](COURSES.md); avaliações em [`EXAMS.md`](EXAMS.md); pedidos e pagamentos em [`PAYMENTS.md`](PAYMENTS.md).
 
 ## Princípios
 
@@ -122,7 +122,7 @@ Regras completas em [`EXAMS.md`](EXAMS.md). Rotas de administração exigem `ADM
 
 ### Pedidos, pagamentos e matrículas (Fase 8)
 
-Sem gateway implementado, gerar pagamento responde 503 e o webhook 404. Veja [`PAYMENTS.md`](PAYMENTS.md).
+Sem as variáveis `INTER_*` (nenhum gateway registrado), gerar pagamento responde 503 e o webhook 404. Com o Inter configurado, só `PIX` é atendido (`BOLETO` e `CREDIT_CARD` respondem 503); o webhook é `POST /api/v1/webhooks/payments/inter?token=<segredo>`. Veja [`PAYMENTS.md`](PAYMENTS.md).
 
 | Rota | Quem | O que faz |
 |---|---|---|
@@ -180,7 +180,7 @@ A especificação é **gerada da mesma tabela de rotas** que o servidor usa; um 
 - (Fase 4) A camada Express (`src/app.ts`), o Prisma Client, o SMTP (Nodemailer), o Helmet e o Swagger UI **não foram executados** no desenvolvimento desta fase: o ambiente não tinha esses pacotes. Os testes de `apps/backend/test/express/` foram escritos para rodar depois do `npm install` e foram pulados.
 - Toda a lógica (configuração, roteamento, CORS, limites, erros, formato, validação, contato, OpenAPI) fica num núcleo independente do Express e **é testada**.
 - Limite de requisições em memória (por instância).
-- Fase 8: **nenhum gateway real**; o repositório Prisma de pedidos **não foi executado**; veja [`PAYMENTS.md`](PAYMENTS.md#o-que-não-foi-verificado).
+- Fase 8: o adaptador do Inter (PIX) **nunca foi executado contra o Inter**; o repositório Prisma de pedidos **não foi executado**; veja [`PAYMENTS.md`](PAYMENTS.md#o-que-não-foi-verificado).
 - Fase 7: o repositório Prisma das avaliações **não foi executado**; veja [`EXAMS.md`](EXAMS.md#o-que-não-foi-verificado). Não há sorteio de subconjunto do banco de questões.
 - Fase 6: os repositórios Prisma do catálogo e do aprendizado **não foram executados**; veja [`COURSES.md`](COURSES.md#o-que-não-foi-verificado). Vídeo privado e armazenamento de arquivos **não estão integrados**: não há reprodução nem download.
 - Fase 5: o Argon2 (pacote `argon2`) e os repositórios Prisma de autenticação **não foram executados**; veja [`AUTHENTICATION.md`](AUTHENTICATION.md#o-que-não-foi-verificado). As funções SQL de autenticação foram testadas num PostgreSQL real.

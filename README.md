@@ -2,7 +2,7 @@
 
 Ecossistema digital da **ZinidTech**, empresa de tecnologia, e de sua unidade de educação, a **ZinidTech Academy**.
 
-> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. Fases 4 (backend e banco), 5 (autenticação e usuários), 6 (cursos, módulos, aulas e progresso), 7 (avaliações) e 8 (pedidos, pagamentos e matrículas, **sem gateway real**) entregues em parte: banco de dados e núcleo da API testados; a camada Express, o Prisma Client, o SMTP, o Argon2 e o Docker da API ainda não foram executados (ver `docs/API.md`, `docs/AUTHENTICATION.md`, `docs/COURSES.md`, `docs/EXAMS.md` e `docs/PAYMENTS.md`). A Academy (`apps/academy-web`) ainda não foi implementada.
+> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. Fases 4 (backend e banco), 5 (autenticação e usuários), 6 (cursos, módulos, aulas e progresso), 7 (avaliações) e 8 (pedidos, pagamentos e matrículas; adaptador Inter só PIX, ainda não validado no Inter) entregues em parte: banco de dados e núcleo da API testados; a camada Express, o Prisma Client, o SMTP, o Argon2 e o Docker da API ainda não foram executados (ver `docs/API.md`, `docs/AUTHENTICATION.md`, `docs/COURSES.md`, `docs/EXAMS.md` e `docs/PAYMENTS.md`). A Academy (`apps/academy-web`) ainda não foi implementada.
 
 ## Componentes
 

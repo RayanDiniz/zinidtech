@@ -16,7 +16,8 @@
     "prisma:generate": "prisma generate",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "create-admin": "node --env-file-if-exists=../../.env scripts/create-admin.ts"
+    "create-admin": "node --env-file-if-exists=../../.env scripts/create-admin.ts",
+    "inter:webhook": "node --env-file-if-exists=../../.env scripts/register-inter-webhook.ts"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"

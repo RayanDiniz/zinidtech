@@ -594,6 +594,13 @@ export interface VerifiedWebhook {
   /** O que fica guardado: sem segredos e sem dados pessoais desnecessários. */
   payload: Record<string, unknown>;
 }
+export interface WebhookInput {
+  headers: Record<string, string | undefined>;
+  /** Parâmetros da URL (alguns provedores autenticam por um segredo na URL). */
+  query: Record<string, string | string[] | undefined>;
+  rawBody: string;
+  body: unknown;
+}
 export interface PaymentGateway {
   readonly provider: PaymentProviderCode;
   readonly methods: readonly PaymentMethod[];
@@ -602,8 +609,11 @@ export interface PaymentGateway {
   fetchPayment(providerPaymentId: string): Promise<GatewayPaymentState>;
   cancelCharge(providerPaymentId: string): Promise<void>;
   refund(providerPaymentId: string, amountCents: number): Promise<void>;
-  /** Confere a autenticidade da notificação. Devolve null se não for autêntica. */
-  verifyWebhook(input: { headers: Record<string, string | undefined>; rawBody: string; body: unknown }): VerifiedWebhook | null;
+  /**
+   * Confere a autenticidade da notificação. Devolve null se não for autêntica; senão, os eventos que ela traz
+   * (uma notificação pode trazer vários; lista vazia = autêntica, mas sem nada a processar).
+   */
+  verifyWebhook(input: WebhookInput): VerifiedWebhook[] | null;
 }
 export interface GatewayRegistry {
   byProvider(provider: string): PaymentGateway | undefined;

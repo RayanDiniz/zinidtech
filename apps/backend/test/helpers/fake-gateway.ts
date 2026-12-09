@@ -1,4 +1,4 @@
-import type { ChargeRequest, ChargeResult, GatewayPaymentState, PaymentGateway, PaymentMethod, VerifiedWebhook } from '../../src/ports.ts';
+import type { ChargeRequest, ChargeResult, GatewayPaymentState, PaymentGateway, PaymentMethod, VerifiedWebhook, WebhookInput } from '../../src/ports.ts';
 
 interface Charge { request: ChargeRequest; state: GatewayPaymentState; refunded: boolean; cancelled: boolean }
 
@@ -55,11 +55,16 @@ export class FakeGateway implements PaymentGateway {
     c.refunded = true;
     c.state = { ...c.state, status: 'REFUNDED' };
   }
-  verifyWebhook({ headers, body }: { headers: Record<string, string | undefined>; rawBody: string; body: unknown }): VerifiedWebhook | null {
+  verifyWebhook({ headers, body }: WebhookInput): VerifiedWebhook[] | null {
     if (headers['x-fake-signature'] !== this.secret) return null;
-    const b = body as { eventId?: unknown; type?: unknown; paymentId?: unknown } | null;
+    const b = body as { eventId?: unknown; type?: unknown; paymentId?: unknown; batch?: unknown } | null;
+    // Notificação em lote: { batch: [{ eventId, paymentId }] }
+    if (Array.isArray(b?.batch)) {
+      return (b.batch as { eventId: string; paymentId: string | null }[]).map((e) => ({ eventId: e.eventId, type: 'PAYMENT', providerPaymentId: e.paymentId, payload: { paymentId: e.paymentId } }));
+    }
     if (typeof b?.eventId !== 'string' || typeof b.type !== 'string') return null;
-    return { eventId: b.eventId, type: b.type, providerPaymentId: typeof b.paymentId === 'string' ? b.paymentId : null, payload: { type: b.type, paymentId: typeof b.paymentId === 'string' ? b.paymentId : null } };
+    const providerPaymentId = typeof b.paymentId === 'string' ? b.paymentId : null;
+    return [{ eventId: b.eventId, type: b.type, providerPaymentId, payload: { type: b.type, paymentId: providerPaymentId } }];
   }
 
   // --- apoio de teste

@@ -8,6 +8,7 @@ import { createCatalogRepository, createLearningRepository } from './infra/prism
 import { createExamRepository } from './infra/prisma/exam-repositories.ts';
 import { createOrderRepository } from './infra/prisma/order-repositories.ts';
 import { createGatewayRegistry } from './payments/registry.ts';
+import { createInterFromConfig } from './payments/inter/from-config.ts';
 import { createAuditLog, createAuthRepository, createUserRepository } from './infra/prisma/auth-repositories.ts';
 import { CpfProtector } from './security/cpf-protection.ts';
 import { createAuthenticator } from './modules/auth/service.ts';
@@ -57,8 +58,9 @@ async function main(): Promise<void> {
 
   const catalogRepo = createCatalogRepository(prisma);
   const orderRepo = createOrderRepository(prisma);
-  // Nenhum gateway de pagamento está implementado ainda: sem adaptador, gerar pagamento responde 503 e webhooks, 404.
-  const gateways = createGatewayRegistry([]);
+  // Sem INTER_* configurado não há gateway: gerar pagamento responde 503 e webhooks, 404.
+  const gateways = createGatewayRegistry(config.inter === null ? [] : [createInterFromConfig(config.inter)]);
+  if (config.inter !== null) log.info('payments.gateway_enabled', { provider: 'INTER', env: config.inter.env });
 
   const { routes, openapi } = buildRoutes({
     auth: authDeps,

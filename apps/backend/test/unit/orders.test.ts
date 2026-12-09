@@ -174,6 +174,24 @@ describe('Pedidos: pagamento e webhook', () => {
     assert.equal(data(again).duplicate, true);
     assert.equal(t.enrollments().length, 1);
   });
+  it('notificação com vários eventos processa todos; reenvio inteiro é duplicado', async () => {
+    const t = await shop();
+    const a = await t.pending();
+    const other = await who(t.h, 'STUDENT', 'segundo@exemplo.com.br');
+    const o2 = data(await req(t.h, 'POST', '/me/orders', { courseIds: [t.c.id] }, other.token)).id;
+    assert.equal((await req(t.h, 'POST', `/me/orders/${o2}/payments`, { method: 'PIX' }, other.token)).status, 201);
+    const gw2 = t.h.gateway.lastId();
+    t.h.gateway.pay(a.gw);
+    t.h.gateway.pay(gw2);
+    const body = { batch: [{ eventId: 'b1', paymentId: a.gw }, { eventId: 'b2', paymentId: gw2 }] };
+    const send = () => t.h.call('POST', `${API}/webhooks/payments/inter`, { headers: { 'content-type': 'application/json', 'x-fake-signature': t.h.gateway.secret }, body, rawBody: JSON.stringify(body) });
+    const r = await send();
+    assert.equal(r.status, 200);
+    assert.equal(data(r).duplicate, false);
+    assert.equal(t.h.store.enrollments.filter((e) => e.status === 'ACTIVE').length, 2);
+    assert.equal(data(await send()).duplicate, true);
+    assert.equal(t.h.store.enrollments.length, 2);
+  });
   it('consulta ao gateway falha: 502 e o reenvio processa', async () => {
     const t = await shop();
     const { gw } = await t.pending();

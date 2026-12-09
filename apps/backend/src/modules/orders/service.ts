@@ -3,6 +3,8 @@ import { paginationMeta, parsePagination } from '../../http/pagination.ts';
 import { validate } from '../../http/validate.ts';
 import type { Logger } from '../../logger.ts';
 import type {
+  VerifiedWebhook,
+  WebhookInput,
   ApplyPaymentOutcome, AuditLog, CatalogRepository, GatewayRegistry, OrderRecord, OrderRepository, OrderStatus, PaymentGateway, PaymentMethod,
 } from '../../ports.ts';
 import { effectivePrice } from '../catalog/pricing.ts';
@@ -183,30 +185,38 @@ const PROCESSED: readonly ApplyPaymentOutcome[] = ['applied', 'unchanged'];
  * pagamento é consultado diretamente no gateway, e é essa consulta que confirma (ou não) o pagamento.
  * Eventos repetidos são idempotentes (provedor + id do evento).
  */
-export async function receiveWebhook(deps: OrdersDeps, provider: string, input: { headers: Record<string, string | undefined>; rawBody: string; body: unknown }) {
+export async function receiveWebhook(deps: OrdersDeps, provider: string, input: WebhookInput) {
   const gateway = deps.gateways.byProvider(provider.toUpperCase());
   if (gateway === undefined) throw notFound('Provedor não encontrado.');
-  let event;
+  let events: VerifiedWebhook[] | null;
   try {
-    event = gateway.verifyWebhook(input);
+    events = gateway.verifyWebhook(input);
   } catch {
-    event = null;
+    events = null;
   }
   // Notificação sem autenticidade comprovada é recusada e NÃO é gravada (evita lotar o banco com lixo).
-  if (event === null) {
+  if (events === null) {
     deps.log.warn('payments.webhook_rejected', { provider: gateway.provider });
     throw new AppError(401, 'UNAUTHORIZED', 'Notificação não autenticada.');
   }
+  let duplicates = 0;
+  // Um evento com erro de consulta interrompe: o gateway reenvia a notificação inteira, e os já processados são idempotentes.
+  for (const event of events) if (await processWebhookEvent(deps, gateway, event)) duplicates++;
+  return { received: true, duplicate: events.length > 0 && duplicates === events.length };
+}
+
+/** Devolve true quando o evento já havia sido tratado antes. */
+async function processWebhookEvent(deps: OrdersDeps, gateway: PaymentGateway, event: VerifiedWebhook): Promise<boolean> {
   const now = deps.now();
   const rec = await deps.orders.recordWebhook({ provider: gateway.provider, eventId: event.eventId, type: event.type, payload: event.payload });
-  if (rec === 'done') return { received: true, duplicate: true };
+  if (rec === 'done') return true;
 
   const finish = (status: 'PROCESSED' | 'IGNORED' | 'FAILED', error: string | null) =>
-    deps.orders.finishWebhook({ provider: gateway.provider, eventId: (event as { eventId: string }).eventId, status, error, providerPaymentId: (event as { providerPaymentId: string | null }).providerPaymentId, now: deps.now() });
+    deps.orders.finishWebhook({ provider: gateway.provider, eventId: event.eventId, status, error, providerPaymentId: event.providerPaymentId, now: deps.now() });
 
   if (event.providerPaymentId === null) {
     await finish('IGNORED', 'sem_pagamento');
-    return { received: true, duplicate: false };
+    return false;
   }
   let state;
   try {
@@ -218,7 +228,7 @@ export async function receiveWebhook(deps: OrdersDeps, provider: string, input: 
   }
   if (state.status === 'PENDING') {
     await finish('IGNORED', 'ainda_pendente');
-    return { received: true, duplicate: false };
+    return false;
   }
   const outcome = await deps.orders.applyPayment({
     provider: gateway.provider, providerPaymentId: event.providerPaymentId, status: state.status, amountCents: state.amountCents, paidAt: state.paidAt, now,
@@ -233,7 +243,7 @@ export async function receiveWebhook(deps: OrdersDeps, provider: string, input: 
     await finish('FAILED', outcome);
     deps.log.error('payments.needs_review', { provider: gateway.provider, outcome });
   }
-  return { received: true, duplicate: false };
+  return false;
 }
 
 // --- Administração ------------------------------------------------------------

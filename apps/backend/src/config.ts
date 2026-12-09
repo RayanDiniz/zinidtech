@@ -32,6 +32,15 @@ const envSchema = z.object({
   BODY_LIMIT_KB: withDefault(z.coerce.number().int().min(1).max(1024), 32),
   /** Quanto tempo um pedido pendente espera pelo pagamento antes de vencer. */
   ORDER_TTL_HOURS: withDefault(z.coerce.number().int().min(1).max(720), 48),
+  // Banco Inter (PIX). Opcional: sem estas variáveis, nenhum gateway é registrado e pagar responde 503.
+  INTER_ENV: withDefault(z.enum(['sandbox', 'production']), 'sandbox'),
+  INTER_CLIENT_ID: opt(z.string()),
+  INTER_CLIENT_SECRET: opt(z.string()),
+  INTER_CERT_FILE: opt(z.string()),
+  INTER_KEY_FILE: opt(z.string()),
+  INTER_PIX_KEY: opt(z.string()),
+  INTER_ACCOUNT: opt(z.string()),
+  INTER_WEBHOOK_TOKEN: opt(z.string().min(32, 'deve ter ao menos 32 caracteres')),
   LOG_LEVEL: withDefault(z.enum(['debug', 'info', 'warn', 'error', 'silent']), 'info'),
   SWAGGER_ENABLED: opt(bool),
 
@@ -75,6 +84,8 @@ export interface Config {
   trustProxy: number;
   bodyLimitKb: number;
   orderTtlHours: number;
+  /** Banco Inter (PIX); null quando não configurado. Caminhos dos arquivos, nunca o conteúdo. */
+  inter: { env: 'sandbox' | 'production'; clientId: string; clientSecret: string; certFile: string; keyFile: string; pixKey: string; account: string | null; webhookToken: string } | null;
   logLevel: LogLevel;
   swaggerEnabled: boolean;
   smtp: { host: string; port: number; secure: boolean; user?: string; password?: string } | null;
@@ -155,6 +166,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   if ((e.SMTP_USER === undefined) !== (e.SMTP_PASSWORD === undefined)) {
     problems.push('SMTP_USER e SMTP_PASSWORD devem ser definidos juntos');
   }
+  const interVars = { INTER_CLIENT_ID: e.INTER_CLIENT_ID, INTER_CLIENT_SECRET: e.INTER_CLIENT_SECRET, INTER_CERT_FILE: e.INTER_CERT_FILE, INTER_KEY_FILE: e.INTER_KEY_FILE, INTER_PIX_KEY: e.INTER_PIX_KEY, INTER_WEBHOOK_TOKEN: e.INTER_WEBHOOK_TOKEN };
+  const interMissing = Object.entries(interVars).filter(([, v]) => v === undefined).map(([k]) => k);
+  if (interMissing.length > 0 && interMissing.length < Object.keys(interVars).length) {
+    problems.push(`Banco Inter: faltam ${interMissing.join(', ')} (defina todas as variáveis INTER_* ou nenhuma)`);
+  }
   if (problems.length > 0) throw new ConfigError(problems);
 
   const smtp: Config['smtp'] =
@@ -177,6 +193,13 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     trustProxy: e.TRUST_PROXY,
     bodyLimitKb: e.BODY_LIMIT_KB,
     orderTtlHours: e.ORDER_TTL_HOURS,
+    inter:
+      interMissing.length > 0
+        ? null
+        : {
+            env: e.INTER_ENV, clientId: e.INTER_CLIENT_ID as string, clientSecret: e.INTER_CLIENT_SECRET as string, certFile: e.INTER_CERT_FILE as string,
+            keyFile: e.INTER_KEY_FILE as string, pixKey: e.INTER_PIX_KEY as string, account: e.INTER_ACCOUNT ?? null, webhookToken: e.INTER_WEBHOOK_TOKEN as string,
+          },
     logLevel: e.LOG_LEVEL,
     // Documentação interativa só aparece por padrão fora de produção.
     swaggerEnabled: e.SWAGGER_ENABLED ?? !production,
