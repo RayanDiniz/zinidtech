@@ -156,6 +156,19 @@ Detalhes, regras e decisões em [`CERTIFICATES.md`](CERTIFICATES.md). Respostas 
 - `GET /me/courses` e `GET /me/courses/:slug` trazem `courseId`, exigido por `POST /me/certificates`.
 - CORS: `Access-Control-Expose-Headers: Content-Disposition, X-Request-Id, Retry-After` (só para origens liberadas).
 
+### Painel administrativo (Fase 11)
+
+Detalhes e definições dos números em [`ADMIN.md`](ADMIN.md). Todas as rotas exigem `ADMIN` ou `SUPER_ADMIN`.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/v1/admin/dashboard` | Alunos, cursos, matrículas, faturamento, vendas, pendentes, certificados, mais vendidos |
+| `GET /api/v1/admin/reports/sales` | `from`, `to` (inclusivo), `groupBy=day\|month`; padrão últimos 30 dias |
+| `GET /api/v1/admin/audit-logs` | Filtros `action`, `entityType`, `entityId`, `actorUserId`; somente leitura |
+| `GET/POST /api/v1/admin/site/services`, `GET/PATCH/DELETE .../:id` | Serviços da empresa |
+| `GET /api/v1/admin/contact-messages`, `PATCH .../:id` | Mensagens de contato |
+| `GET /api/v1/admin/site/settings`, `PUT/DELETE .../:key` | Configurações `public.*` e `company.*` |
+
 ## Segurança da API
 
 - Rate limiting por IP: global e mais restrito no contato, no login e nas demais rotas de autenticação. **Em memória**: cada instância da API conta separado; com várias instâncias é preciso um armazenamento compartilhado (Redis). Atrás de proxy, configure `TRUST_PROXY`, senão o IP visto é o do proxy.
@@ -204,3 +217,4 @@ Detalhes, regras e decisões em [`CERTIFICATES.md`](CERTIFICATES.md). Respostas 
 - Fase 7: o repositório Prisma das avaliações **não foi executado**; veja [`EXAMS.md`](EXAMS.md#o-que-não-foi-verificado). Não há sorteio de subconjunto do banco de questões.
 - Fase 6: os repositórios Prisma do catálogo e do aprendizado **não foram executados**; veja [`COURSES.md`](COURSES.md#o-que-não-foi-verificado). Vídeo privado e armazenamento de arquivos **não estão integrados**: não há reprodução nem download.
 - Fase 5: o Argon2 (pacote `argon2`) e os repositórios Prisma de autenticação **não foram executados**; veja [`AUTHENTICATION.md`](AUTHENTICATION.md#o-que-não-foi-verificado). As funções SQL de autenticação foram testadas num PostgreSQL real.
+- Fase 11: os repositórios Prisma do painel **não foram executados**; veja [`ADMIN.md`](ADMIN.md#o-que-não-foi-verificado). Um serviço publicado pelo painel passa a ser aceito no campo `service` do formulário de contato (a API consulta `company_services`).

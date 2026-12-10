@@ -4,6 +4,7 @@ import { enc, safeNext } from './router.ts';
 import { normalizeCode } from './format.ts';
 import { alert } from './ui.ts';
 import { registered } from './views-public.ts';
+import { ADMIN_ACTIONS } from './admin-actions.ts';
 
 export interface ActionCtx {
   api: Api;
@@ -34,7 +35,7 @@ const need = (v: string | undefined, field: string, msg: string): string => {
   return v;
 };
 
-export const ACTIONS: Record<string, Action> = {
+const BASE_ACTIONS: Record<string, Action> = {
   async login({ api, form }) {
     const email = need(form.email, 'email', 'Informe seu e-mail.').trim();
     const password = need(form.password, 'password', 'Informe sua senha.');
@@ -158,5 +159,7 @@ export const ACTIONS: Record<string, Action> = {
     return { download: await api.download(`/me/certificates/${enc(data.id ?? '')}/pdf`, name) };
   },
 };
+
+export const ACTIONS: Record<string, Action> = { ...BASE_ACTIONS, ...ADMIN_ACTIONS };
 
 export type { StorageLike };

@@ -651,3 +651,122 @@ export interface CertificateRepository {
   list(filter: { status?: CertificateStatus; userId?: string; courseId?: string }, page: { skip: number; take: number }): Promise<{ items: CertificateRecord[]; total: number }>;
   revoke(id: string, adminId: string, reason: string, now: Date): Promise<'ok' | 'not_found' | 'already_revoked'>;
 }
+
+// ---------------------------------------------------------------------------
+// Painel administrativo (Fase 11)
+// ---------------------------------------------------------------------------
+export type PublishStatus = 'DRAFT' | 'PUBLISHED';
+export type ContactStatus = 'NEW' | 'READ' | 'ANSWERED' | 'SPAM';
+
+export interface AdminCompanyService {
+  id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  description: string[];
+  benefits: string[];
+  applications: string[];
+  status: PublishStatus;
+  sortOrder: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+/** O endereço (slug) só é informado na criação: links públicos e o formulário de contato dependem dele. */
+export interface AdminCompanyServiceWrite {
+  name: string;
+  summary: string;
+  description: string[];
+  benefits: string[];
+  applications: string[];
+  status: PublishStatus;
+  sortOrder: number;
+}
+
+export interface AdminContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string | null;
+  serviceSlug: string;
+  message: string;
+  status: ContactStatus;
+  emailSentAt: Date | null;
+  createdAt: Date;
+}
+
+export interface AdminSetting {
+  key: string;
+  value: unknown;
+  updatedAt: Date;
+}
+
+export interface AdminSiteRepository {
+  listServices(): Promise<AdminCompanyService[]>;
+  findService(id: string): Promise<AdminCompanyService | null>;
+  /** `null` quando o slug já existe. */
+  createService(slug: string, data: AdminCompanyServiceWrite): Promise<AdminCompanyService | null>;
+  updateService(id: string, patch: Partial<AdminCompanyServiceWrite>): Promise<AdminCompanyService | null>;
+  deleteService(id: string): Promise<boolean>;
+  listMessages(filter: { status?: ContactStatus }, p: Pagination): Promise<{ items: AdminContactMessage[]; total: number }>;
+  setMessageStatus(id: string, status: ContactStatus): Promise<AdminContactMessage | null>;
+  listSettings(): Promise<AdminSetting[]>;
+  putSetting(key: string, value: unknown): Promise<AdminSetting>;
+  deleteSetting(key: string): Promise<boolean>;
+}
+
+export interface TopCourseRow {
+  courseId: string;
+  slug: string;
+  title: string;
+  sales: number;
+  revenueCents: number;
+}
+export interface DashboardData {
+  generatedAt: string;
+  students: { total: number; active: number; newLast30Days: number };
+  courses: { total: number; published: number; draft: number; archived: number };
+  enrollments: { total: number; active: number; newLast30Days: number };
+  sales: { paidOrders: number; revenueCents: number; last30DaysOrders: number; last30DaysCents: number; refundedOrders: number; refundedCents: number };
+  pendingPayments: { orders: number; cents: number };
+  certificates: { issued: number; revoked: number };
+  contactMessages: { new: number };
+  topCourses: TopCourseRow[];
+}
+export interface SalesReportRow {
+  period: string;
+  paidOrders: number;
+  revenueCents: number;
+  refundedOrders: number;
+  refundedCents: number;
+}
+export interface SalesReportData {
+  from: string;
+  to: string;
+  group: 'day' | 'month';
+  rows: SalesReportRow[];
+  totals: { paidOrders: number; revenueCents: number; refundedOrders: number; refundedCents: number };
+  topCourses: TopCourseRow[];
+}
+export interface AuditRow {
+  id: string;
+  actorUserId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  metadata: Record<string, unknown>;
+  ip: string | null;
+  createdAt: Date;
+}
+export interface AuditFilter {
+  action?: string;
+  entityType?: string;
+  entityId?: string;
+  actorUserId?: string;
+}
+export interface AdminMetricsRepository {
+  dashboard(now: Date): Promise<DashboardData>;
+  /** `to` é inclusivo. Datas no formato AAAA-MM-DD, no horário de Brasília. */
+  salesReport(from: string, to: string, group: 'day' | 'month'): Promise<SalesReportData>;
+  listAudit(filter: AuditFilter, p: Pagination): Promise<{ items: AuditRow[]; total: number }>;
+}

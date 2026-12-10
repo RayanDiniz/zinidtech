@@ -1,8 +1,8 @@
 # apps/academy-web
 
-ZinidTech Academy (`cursos.zinidtech.com.br`): site público de cursos, área do aluno e validação pública de certificados. **Fase 10.**
+ZinidTech Academy (`cursos.zinidtech.com.br`): site público de cursos, área do aluno e validação pública de certificados. **Fases 10 e 11.**
 
-Aplicação **estática em TypeScript, sem dependências de execução** (não é React/Vite; veja o porquê em [`docs/ACADEMY-WEB.md`](../../docs/ACADEMY-WEB.md)). O painel administrativo é a Fase 11 e **não existe**.
+Aplicação **estática em TypeScript, sem dependências de execução** (não é React/Vite; veja o porquê em [`docs/ACADEMY-WEB.md`](../../docs/ACADEMY-WEB.md)). A administração (Fase 11) fica no mesmo aplicativo, em `/admin`, só para `ADMIN` e `SUPER_ADMIN` (ver [`docs/ADMIN.md`](../../docs/ADMIN.md)).
 
 ```
 npm run build -w @zinidtech/academy-web   # dist/

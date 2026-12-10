@@ -75,6 +75,9 @@ Decisões tomadas na Fase 1:
 Decisão da Fase 3:
 - O site institucional é estático pré-renderizado, e não uma aplicação React. Melhor SEO (metadados e dados estruturados no HTML entregue), carregamento mais rápido e testável sem instalar framework. O conteúdo editável pelo administrador poderá vir da API (rotas públicas `GET /api/v1/site/*` existem desde a Fase 4), no momento do build (com novo build quando o conteúdo mudar) ou no navegador; **o site ainda lê os JSON** e a escolha continua pendente.
 
+Decisão da Fase 11:
+- A administração (educacional e institucional, separadas no menu) fica dentro da Academy, em `/admin`, protegida por papel na interface e, de verdade, na API. Motivos e como separar depois em `ADMIN.md`.
+
 Decisão da Fase 10:
 - A Academy segue o mesmo formato do site institucional (TypeScript estático, sem framework), pelos mesmos motivos: testável e executável no ambiente de desenvolvimento. Os tokens da marca (`tokens.css`) são reaproveitados; o preset do Tailwind não é usado. Detalhes em `ACADEMY-WEB.md`.
 

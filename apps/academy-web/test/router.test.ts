@@ -28,7 +28,9 @@ describe('roteador', () => {
   });
   it('páginas privadas ficam sob /painel; as de conta não são indexadas', () => {
     for (const p of PAGES) {
-      assert.equal(p.auth, p.pattern.startsWith('/painel'), p.name);
+      // /painel: área do aluno. /admin: administração, sempre com papéis definidos (ver admin.test.ts).
+      assert.equal(p.auth, p.pattern.startsWith('/painel') || p.pattern.startsWith('/admin'), p.name);
+      assert.equal(p.roles !== undefined, p.pattern.startsWith('/admin'), `${p.name}: só /admin tem papéis`);
       if (p.auth) assert.ok(p.noindex, `${p.name} deveria ser noindex`);
     }
   });

@@ -2,6 +2,7 @@ import { ApiError, type Api } from './api.ts';
 import { normalizeCode } from './format.ts';
 import type { Html } from './html.ts';
 import { safeNext, type Matched } from './router.ts';
+import { ADMIN_PAGES } from './admin-pages.ts';
 import * as pub from './views-public.ts';
 import * as stu from './views-student.ts';
 import type { ViewCtx } from './views-public.ts';
@@ -11,6 +12,8 @@ export interface Page {
   pattern: string;
   /** Exige login. */
   auth: boolean;
+  /** Se definido, só estes papéis veem a página (o servidor confere de novo em cada chamada). */
+  roles?: readonly string[];
   /** Só para quem não está logado (login, cadastro). */
   guestOnly?: boolean;
   title: (data: any, m: Matched) => string;
@@ -23,7 +26,7 @@ export interface Page {
 const none = async (): Promise<null> => null;
 const PAGE_SIZE = 12;
 
-export const PAGES: readonly Page[] = [
+const PUBLIC_AND_STUDENT_PAGES: readonly Page[] = [
   {
     name: 'home', pattern: '/', auth: false, title: () => 'Cursos livres de capacitação profissional',
     load: async (api) => ({ courses: (await api.get('/courses', { auth: 'none', query: { pageSize: 6 } })).data }),
@@ -145,6 +148,8 @@ export const PAGES: readonly Page[] = [
   },
   { name: 'profile', pattern: '/painel/perfil', auth: true, noindex: true, title: () => 'Meu perfil', load: async (api) => ({ me: (await api.get('/users/me')).data }), render: (d) => stu.profile(d) },
 ];
+
+export const PAGES: readonly Page[] = [...PUBLIC_AND_STUDENT_PAGES, ...ADMIN_PAGES];
 
 export const ROUTES = PAGES.map((p) => ({ name: p.name, pattern: p.pattern }));
 export const pageByName = (name: string): Page | undefined => PAGES.find((p) => p.name === name);

@@ -7,6 +7,7 @@ import { createArgon2Hasher } from './infra/argon2-hasher.ts';
 import { createCatalogRepository, createLearningRepository } from './infra/prisma/catalog-repositories.ts';
 import { createExamRepository } from './infra/prisma/exam-repositories.ts';
 import { createCertificateRepository } from './infra/prisma/certificate-repositories.ts';
+import { createAdminMetricsRepository, createAdminSiteRepository } from './infra/prisma/admin-repositories.ts';
 import { createOrderRepository } from './infra/prisma/order-repositories.ts';
 import { createGatewayRegistry } from './payments/registry.ts';
 import { createInterFromConfig } from './payments/inter/from-config.ts';
@@ -71,6 +72,7 @@ async function main(): Promise<void> {
     orders: { orders: orderRepo, catalog: catalogRepo, gateways, cpf, audit, log, now: () => new Date(), orderTtlHours: config.orderTtlHours },
     enrollments: { orders: orderRepo, catalog: catalogRepo, audit, log, now: () => new Date() },
     certificates: { certs: createCertificateRepository(prisma), audit, log, now: () => new Date(), academyOrigin: config.academyOrigin },
+    admin: { site: createAdminSiteRepository(prisma), metrics: createAdminMetricsRepository(prisma), audit, log, now: () => new Date() },
     users: { auth: authRepo, users: createUserRepository(prisma), audit, cpf, log },
     contact: {
       contacts: createContactRepository(prisma),

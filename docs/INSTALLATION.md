@@ -1,6 +1,6 @@
 # Instalação (ambiente de desenvolvimento)
 
-Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4), a autenticação (Fase 5), os cursos e o progresso (Fase 6) as avaliações (Fase 7) pedidos e matrículas (Fase 8, adaptador Inter PIX ainda não validado) certificados (Fase 9) e a aplicação do aluno da Academy (Fase 10, estática). O painel administrativo (Fase 11) ainda não existe.
+Estão implementados a infraestrutura local, o site institucional (Fase 3) a base da API com o banco (Fase 4), a autenticação (Fase 5), os cursos e o progresso (Fase 6) as avaliações (Fase 7) pedidos e matrículas (Fase 8, adaptador Inter PIX ainda não validado) certificados (Fase 9) e a aplicação do aluno da Academy (Fase 10, estática). O painel administrativo (Fase 11) existe em `/admin` na Academy (ver `ADMIN.md`).
 
 ## Requisitos
 

@@ -111,6 +111,8 @@ async function render(url: string, scroll: boolean): Promise<void> {
   const page = pageByName(m.name)!;
   if (page.guestOnly && api.user() !== null) return go('/painel', true);
   if (page.auth && api.user() === null) return go(`/entrar?next=${encodeURIComponent(url)}`, true);
+  const role = api.user()?.role ?? '';
+  if (page.roles && !page.roles.includes(role)) return show(failure('Você não tem permissão para ver esta área.', false), 'Acesso negado', true);
   main.setAttribute('aria-busy', 'true');
   paintHeader();
   try {
@@ -138,6 +140,9 @@ function formValues(form: HTMLFormElement | null): Record<string, string> {
   return out;
 }
 
+/** Caixa de erro da ação: a do espaço reservado da página (botões fora de formulário) ou a do próprio formulário. */
+const errorBox = (scope: ParentNode): HTMLElement | null => scope.querySelector<HTMLElement>('[data-form-error-slot] [data-form-error]') ?? scope.querySelector<HTMLElement>('[data-form-error]');
+
 function clearErrors(scope: ParentNode): void {
   for (const e of scope.querySelectorAll<HTMLElement>('[data-error-for]')) e.textContent = '';
   for (const e of scope.querySelectorAll<HTMLElement>('[data-form-error]')) {
@@ -157,7 +162,7 @@ function showError(scope: ParentNode, err: unknown): void {
       first ??= scope.querySelector<HTMLElement>(`[name="${CSS.escape(name)}"]`);
     }
   }
-  const box = scope.querySelector<HTMLElement>('[data-form-error]');
+  const box = errorBox(scope);
   if (box) box.textContent = e.message;
   if (e.code === 'EMAIL_NOT_VERIFIED') scope.querySelector<HTMLElement>('[data-resend]')?.removeAttribute('hidden');
   first?.focus();
@@ -177,7 +182,7 @@ function apply(res: ActionResult, scope: ParentNode, form: HTMLFormElement | nul
   if (res.html) return show(res.html, document.title.replace(/ \| ZinidTech Academy$/, ''));
   if (res.redirect) return go(res.redirect);
   if (res.reload) return void render(location.pathname + location.search, true);
-  const box = scope.querySelector<HTMLElement>('[data-form-error]');
+  const box = errorBox(scope);
   if (box && (res.message || res.confirm)) {
     box.textContent = res.message ?? res.confirm ?? '';
     box.classList.toggle('ok', res.message !== undefined);
@@ -235,6 +240,20 @@ document.addEventListener('click', (ev) => {
     }
     const form = btn.closest('form');
     const scope = form ?? btn.closest<HTMLElement>('.buy-box, .lesson-actions, .card-body') ?? main;
+    // Ação destrutiva: o primeiro clique só arma o botão e mostra o aviso; o segundo (em até 8 s) executa.
+    const warn = btn.dataset.confirm;
+    if (warn && btn.dataset.armed !== '1') {
+      btn.dataset.armed = '1';
+      const original = btn.textContent;
+      btn.textContent = 'Clique de novo para confirmar';
+      const box = errorBox(scope);
+      if (box) box.textContent = warn;
+      setTimeout(() => {
+        btn.removeAttribute('data-armed');
+        btn.textContent = original;
+      }, 8000);
+      return;
+    }
     return void run(name, btn, form, scope, btn as HTMLButtonElement);
   }
   const a = t.closest<HTMLAnchorElement>('a[href]');

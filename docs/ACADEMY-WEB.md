@@ -1,6 +1,6 @@
 # ZinidTech Academy: aplicação web (Fase 10)
 
-**Estado:** implementada em `apps/academy-web`, em parte (ver [O que não foi verificado](#o-que-não-foi-verificado) e [O que não existe](#o-que-não-existe)). É a parte do **aluno** e a página pública de validação. O **painel administrativo é a Fase 11** e não existe.
+**Estado:** implementada em `apps/academy-web`, em parte (ver [O que não foi verificado](#o-que-não-foi-verificado) e [O que não existe](#o-que-não-existe)). É a parte do **aluno** e a página pública de validação. A **administração** (Fase 11) mora no mesmo aplicativo, em `/admin`, e está descrita em [`ADMIN.md`](ADMIN.md); este documento trata do aluno.
 
 ## Decisão: sem framework
 
@@ -74,7 +74,7 @@ Para testar contra a API local, suba a API com `ACADEMY_URL` igual ao endereço 
 
 - **Reprodução de vídeo** e **download de anexos**: não há provedor definido nem envio de arquivos. A aula de vídeo mostra um aviso, sem player.
 - Boleto e cartão; só PIX.
-- Painel administrativo (Fase 11).
+- Painel administrativo: existe desde a Fase 11, em `/admin` (ver `ADMIN.md`).
 - Páginas de curso **não são pré-renderizadas**: o título, a descrição e o conteúdo vêm do JavaScript. Buscadores que não executam JavaScript veem só o esqueleto; as páginas de curso não têm metadados próprios para redes sociais nem *sitemap*. Pré-renderizar o catálogo no build é possível depois.
 - Texto da política de privacidade: o link aponta para `/privacidade/` do site institucional, que tem o texto provisório da Fase 3.
 - Recuperação por captcha/anti-robô no cadastro (decisão pendente).

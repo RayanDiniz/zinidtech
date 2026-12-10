@@ -169,3 +169,7 @@ Migração `20260105000000_orders`. Testada num PostgreSQL 16 real (`test/db/ord
 | `enrollment_admin_grant`, `enrollment_set_status`, `enrollment_open` | Liberação administrativa e transições; uma matrícula em aberto por aluno e curso (bloqueio da linha do usuário) |
 
 As funções recebem a hora (`p_now`) por parâmetro para serem testáveis.
+
+## Migração 0007 (Fase 11)
+
+`20260107000000_admin_reports` cria duas funções só de leitura, sem tabelas novas: `admin_dashboard(agora)` e `admin_sales_report(de, ate, 'day'|'month')`. As definições de venda, faturamento e pendente estão em [`ADMIN.md`](ADMIN.md). Testadas em PostgreSQL real.
