@@ -5,9 +5,10 @@ const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
 const instructor = (c: CourseRecord) => (c.instructor === null ? null : { name: c.instructor.name, bio: c.instructor.bio, photoUrl: c.instructor.photoUrl });
 
-/** Vitrine: só o que o visitante pode ver. Sem id interno, sem referências de vídeo/arquivo, sem situação. */
+/** Vitrine: só o que o visitante pode ver. Traz o `id` (UUID, que o pedido de compra exige) mas não traz referências de vídeo/arquivo nem a situação. */
 export function publicCourse(c: CourseRecord, now: Date) {
   return {
+    id: c.id,
     slug: c.slug,
     title: c.title,
     shortDescription: c.shortDescription,

@@ -150,6 +150,12 @@ Detalhes, regras e decisões em [`CERTIFICATES.md`](CERTIFICATES.md). Respostas 
 | `GET /api/v1/admin/certificates`, `/:id`, `/:id/pdf` | admin | Lista (filtros) / detalha / PDF |
 | `POST /api/v1/admin/certificates/:id/revoke` | admin | Revoga com motivo, auditado |
 
+### Mudanças feitas na Fase 10 (para o frontend)
+
+- `GET /courses` e `GET /courses/:slug` trazem o `id` (UUID) do curso, exigido por `POST /me/orders`. Módulos e aulas continuam sem id público.
+- `GET /me/courses` e `GET /me/courses/:slug` trazem `courseId`, exigido por `POST /me/certificates`.
+- CORS: `Access-Control-Expose-Headers: Content-Disposition, X-Request-Id, Retry-After` (só para origens liberadas).
+
 ## Segurança da API
 
 - Rate limiting por IP: global e mais restrito no contato, no login e nas demais rotas de autenticação. **Em memória**: cada instância da API conta separado; com várias instâncias é preciso um armazenamento compartilhado (Redis). Atrás de proxy, configure `TRUST_PROXY`, senão o IP visto é o do proxy.

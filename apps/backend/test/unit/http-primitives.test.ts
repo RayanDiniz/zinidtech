@@ -90,6 +90,8 @@ describe('CORS', () => {
   it('reflete apenas origens permitidas e nunca usa "*"', () => {
     assert.equal(corsHeaders('https://zinidtech.com.br', allowed)['Access-Control-Allow-Origin'], 'https://zinidtech.com.br');
     assert.equal(corsHeaders('https://malicioso.com', allowed)['Access-Control-Allow-Origin'], undefined);
+    assert.equal(corsHeaders('https://malicioso.com', allowed)['Access-Control-Expose-Headers'], undefined, 'origem não liberada não recebe nada de CORS');
+    assert.match(corsHeaders('https://zinidtech.com.br', allowed)['Access-Control-Expose-Headers'] ?? '', /Content-Disposition/);
     assert.equal(corsHeaders(undefined, allowed)['Access-Control-Allow-Origin'], undefined);
     assert.equal(corsHeaders('https://zinidtech.com.br', allowed)['Vary'], 'Origin');
     assert.equal(corsHeaders('https://zinidtech.com.br', allowed)['Access-Control-Allow-Credentials'], undefined);

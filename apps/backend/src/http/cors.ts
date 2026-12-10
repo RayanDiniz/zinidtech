@@ -15,7 +15,11 @@ export function toOrigin(value: string): string | null {
  */
 export function corsHeaders(origin: string | undefined, allowed: ReadonlySet<string>): Record<string, string> {
   const headers: Record<string, string> = { Vary: 'Origin' };
-  if (origin !== undefined && allowed.has(origin)) headers['Access-Control-Allow-Origin'] = origin;
+  if (origin !== undefined && allowed.has(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+    // Sem isto o navegador esconde esses cabeçalhos do JavaScript da Academy (nome do PDF, código do erro para suporte, espera do limite).
+    headers['Access-Control-Expose-Headers'] = 'Content-Disposition, X-Request-Id, Retry-After';
+  }
   return headers;
 }
 

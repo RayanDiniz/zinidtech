@@ -276,7 +276,7 @@ describe('vitrine pública', () => {
     assert.equal(data(r).length, 2);
     assert.ok(!JSON.stringify(r.body).includes('Rascunho Secreto'));
     const item = data(r).find((x: any) => x.slug === a.slug);
-    assert.deepEqual(Object.keys(item).sort(), ['access', 'category', 'durationSeconds', 'instructor', 'lessonCount', 'level', 'price', 'publishedAt', 'shortDescription', 'slug', 'thumbnailUrl', 'title', 'workloadHours']);
+    assert.deepEqual(Object.keys(item).sort(), ['access', 'category', 'durationSeconds', 'id', 'instructor', 'lessonCount', 'level', 'price', 'publishedAt', 'shortDescription', 'slug', 'thumbnailUrl', 'title', 'workloadHours']);
     assert.equal(item.lessonCount, 1);
     assert.equal(item.durationSeconds, 300);
     assert.equal(item.price.amountCents, 20000);
@@ -303,7 +303,7 @@ describe('vitrine pública', () => {
     assert.ok(web);
   });
 
-  it('detalhe: programa só com aulas publicadas, sem módulos vazios, sem vídeo, conteúdo, anexos nem ids', async () => {
+  it('detalhe: programa só com aulas publicadas, sem módulos vazios, sem vídeo, conteúdo, anexos nem ids de módulos e aulas', async () => {
     const { h, a, draft } = await shop();
     const r = await req(h, 'GET', `/courses/${a.slug}`);
     assert.equal(r.status, 200);
@@ -311,7 +311,9 @@ describe('vitrine pública', () => {
     assert.equal(data(r).modules.length, 1);
     assert.deepEqual(data(r).modules[0].lessons.map((l: any) => l.title), ['Aula pública']);
     assert.ok(!text.includes('Aula em rascunho') && !text.includes('Módulo vazio') && !text.includes('Conteúdo da aula'));
-    assert.ok(!/videoRef|storageKey|"id"/.test(text));
+    assert.ok(!/videoRef|storageKey/.test(text));
+    assert.equal(data(r).id, a.id, 'só o curso mostra o id (a compra o exige)');
+    assert.equal(JSON.stringify(data(r).modules).includes('"id"'), false, 'módulos e aulas não mostram id');
     assert.equal((await req(h, 'GET', `/courses/${draft.slug}`)).status, 404);
     assert.equal((await req(h, 'GET', '/courses/Nao Existe!')).status, 404);
   });

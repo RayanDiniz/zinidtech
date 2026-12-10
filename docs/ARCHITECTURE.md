@@ -48,7 +48,7 @@ Nenhum domínio é assumido como registrado ou configurado. DNS, SSL e hospedage
 
 - **Backend:** Node.js, TypeScript, Express, PostgreSQL, Prisma, JWT, Zod, Swagger/OpenAPI, Docker. Segurança: Argon2id, refresh tokens com rotação, RBAC, Helmet, CORS, rate limiting.
 - **Site institucional:** HTML estático gerado por TypeScript (Node 22.18 ou superior, sem dependências de execução), CSS próprio sobre os tokens da marca.
-- **Academy:** React, Vite, TypeScript, Tailwind CSS, React Router, Axios, TanStack Query, Lucide Icons.
+- **Academy:** TypeScript sem dependências de execução, estática (decisão da Fase 10 no lugar de React/Vite/Tailwind; ver `ACADEMY-WEB.md`).
 - **Monorepo:** npm workspaces (`apps/*`, `packages/*`).
 - **Infra local:** Docker Compose (PostgreSQL, Mailpit).
 
@@ -74,6 +74,9 @@ Decisões tomadas na Fase 1:
 
 Decisão da Fase 3:
 - O site institucional é estático pré-renderizado, e não uma aplicação React. Melhor SEO (metadados e dados estruturados no HTML entregue), carregamento mais rápido e testável sem instalar framework. O conteúdo editável pelo administrador poderá vir da API (rotas públicas `GET /api/v1/site/*` existem desde a Fase 4), no momento do build (com novo build quando o conteúdo mudar) ou no navegador; **o site ainda lê os JSON** e a escolha continua pendente.
+
+Decisão da Fase 10:
+- A Academy segue o mesmo formato do site institucional (TypeScript estático, sem framework), pelos mesmos motivos: testável e executável no ambiente de desenvolvimento. Os tokens da marca (`tokens.css`) são reaproveitados; o preset do Tailwind não é usado. Detalhes em `ACADEMY-WEB.md`.
 
 A definir com o responsável pelo projeto (não assumidos):
 - Gateway de pagamento prioritário (Asaas ou Mercado Pago).

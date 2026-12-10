@@ -13,7 +13,7 @@ Cada fase só começa após autorização explícita. Ao final de cada fase: tes
 | 7 | Avaliações | Concluída em parte, aguardando revisão: regras, rotas e correção (SQL) testadas, o SQL em PostgreSQL real; repositório Prisma, Express e SMTP ainda não executados; sem sorteio de subconjunto do banco de questões; matrículas ficam para a Fase 8 (ver `docs/EXAMS.md`) |
 | 8 | Pagamentos e matrículas | Concluída em parte, aguardando revisão: núcleo neutro de gateway (pedidos, webhooks idempotentes, reembolso total, matrículas) com regras, rotas e funções SQL testadas; adaptador do Banco Inter **só PIX, escrito mas nunca executado contra o Inter** (validação no sandbox pendente; sem boleto nem cartão); repositório Prisma e Express não executados (ver `docs/PAYMENTS.md`) |
 | 9 | Certificados e autenticação por QR Code | Concluída em parte, aguardando revisão: emissão (SQL atômico, testado em PostgreSQL real), PDF com QR Code próprio (decodificado com OpenCV), validação pública e revogação testados; repositório Prisma e Express não executados; sem textos oficiais, assinatura nem carimbo da empresa; tela de validação fica na Fase 10 (ver `docs/CERTIFICATES.md`) |
-| 10 | Frontend ZinidTech Academy | Pendente |
+| 10 | Frontend ZinidTech Academy | Concluída em parte, aguardando revisão: aplicação estática em TypeScript sem framework (decisão registrada), 112 testes e 26 verificações em Chrome real contra o núcleo HTTP da API em memória; sem vídeo, sem anexos, só PIX; não testada contra Express/PostgreSQL reais nem em outros navegadores (ver `docs/ACADEMY-WEB.md`) |
 | 11 | Painel administrativo | Pendente |
 | 12 | Segurança, testes e implantação | Pendente |
 

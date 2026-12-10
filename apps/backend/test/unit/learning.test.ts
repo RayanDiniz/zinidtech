@@ -175,6 +175,8 @@ describe('progresso', () => {
     const mine = data(await req(h, 'GET', '/me/courses', undefined, S));
     assert.equal(mine.length, 1);
     assert.equal(mine[0].course.slug, 'redes-completo');
+    assert.match(mine[0].courseId, /^[0-9a-f-]{36}$/, 'o id do curso é necessário para emitir o certificado');
+    assert.equal(data(await req(h, 'GET', '/me/courses/redes-completo', undefined, S)).courseId, mine[0].courseId);
     assert.equal(mine[0].progress.eligibleForExam, true);
     assert.equal(mine[0].access.type, 'LIFETIME');
   });

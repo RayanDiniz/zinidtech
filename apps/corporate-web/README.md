@@ -4,7 +4,7 @@ Site institucional da ZinidTech (`zinidtech.com.br`). **Fase 3.**
 
 É um site **estático pré-renderizado**: um script em TypeScript gera páginas HTML prontas em `dist/`. Sem framework no navegador (só um pequeno JS no formulário de contato), o que dá carregamento rápido e SEO completo no HTML entregue. Não há dependências de execução.
 
-> Decisão da Fase 3: foi escolhido este formato em vez de React/Vite. React e Tailwind continuam previstos para a ZinidTech Academy (`apps/academy-web`).
+> Decisão da Fase 3: foi escolhido este formato em vez de React/Vite. A ZinidTech Academy (`apps/academy-web`) também foi feita sem framework na Fase 10 (ver `docs/ACADEMY-WEB.md`).
 
 ## Páginas
 

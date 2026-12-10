@@ -30,6 +30,7 @@ export async function myCourses(deps: LearningDeps, who: Learner) {
   const items = await deps.learning.listActiveEnrollments(who.userId, deps.now());
   return items.map((e) => ({
     enrollmentId: e.id,
+    courseId: e.courseId,
     course: e.course,
     access: { type: e.accessType, startedAt: e.startedAt.toISOString(), expiresAt: iso(e.expiresAt) },
     progress: computeProgress(e.required.total, e.required.completed),
@@ -42,6 +43,7 @@ export async function courseContent(deps: LearningDeps, who: Learner, slug: stri
   const outline = await deps.learning.loadOutline(access.courseId, access.id);
   const resume = resumeLesson(outline);
   return {
+    courseId: access.courseId,
     course: access.course,
     enrollment: { id: access.id, expiresAt: iso(access.expiresAt) },
     progress: summarize(outline),
