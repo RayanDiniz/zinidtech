@@ -1,6 +1,6 @@
 # Conteúdo do site institucional
 
-Na Fase 3 o conteúdo vem destes arquivos JSON. Na Fase 4 a fonte passa a ser a API (tabelas `company_services` e `company_settings`), com o mesmo formato, e o painel administrativo (Fase 11) substitui a edição manual.
+Hoje o conteúdo vem destes arquivos JSON. A API institucional (`apps/corporate-api`) já tem as tabelas `company_services` e `company_settings` no mesmo formato; religar o site a ela e criar um painel para editar o conteúdo são passos futuros (ver `docs/DEVELOPMENT-ROADMAP.md`).
 
 **Regra:** nada é exibido como disponível sem estar cadastrado e publicado. Seções sem conteúdo simplesmente não aparecem. Por isso os arquivos abaixo começam vazios, e os textos da empresa precisam ser fornecidos pela ZinidTech.
 

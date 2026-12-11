@@ -1,0 +1,68 @@
+import { loadConfig, ConfigError } from './config.ts';
+import { createCore } from './http/core.ts';
+import { createApp } from './app.ts';
+import { createSmtpMailer } from './infra/mail/smtp-mailer.ts';
+import { createPrisma } from './infra/prisma/client.ts';
+import { createContactRepository, createHealthRepository, createServiceRepository, createSettingsRepository } from './infra/prisma/repositories.ts';
+import { createLogger } from './logger.ts';
+import { buildRoutes } from './routes.ts';
+
+const VERSION = '0.2.0';
+
+async function main(): Promise<void> {
+  let config;
+  try {
+    config = loadConfig(process.env);
+  } catch (err) {
+    if (err instanceof ConfigError) {
+      process.stderr.write(`${err.message}\n`);
+      process.exit(1);
+    }
+    throw err;
+  }
+
+  const log = createLogger(config.logLevel);
+  const prisma = createPrisma(config.databaseUrl);
+  const services = createServiceRepository(prisma);
+  const now = (): number => Date.now();
+  const mailer = config.smtp === null ? null : createSmtpMailer(config.smtp);
+
+  const { routes, openapi } = buildRoutes({
+    contact: {
+      contacts: createContactRepository(prisma),
+      services,
+      mailer,
+      mail: { from: config.mailFrom, to: config.contactTo },
+      minFillMs: config.antispam.minFillMs,
+      now: () => new Date(),
+      log,
+    },
+    services,
+    settings: createSettingsRepository(prisma),
+    health: createHealthRepository(prisma),
+    startedAt: now(),
+    now,
+    swaggerEnabled: config.swaggerEnabled,
+    version: VERSION,
+    serverUrl: '/',
+  });
+
+  const core = createCore({ config, routes, log });
+  const app = createApp({ core, config, openapi, log });
+  const server = app.listen(config.port, () => log.info('server.listening', { port: config.port, env: config.env }));
+
+  const shutdown = (signal: string): void => {
+    log.info('server.shutdown', { signal });
+    server.close(() => {
+      prisma.$disconnect().finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+}
+
+main().catch((err: unknown) => {
+  process.stderr.write(`Falha ao iniciar: ${err instanceof Error ? err.name : 'erro desconhecido'}\n`);
+  process.exit(1);
+});

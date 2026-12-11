@@ -172,8 +172,10 @@ describe('build com serviços (dados fictícios)', () => {
     for (const name of ['name', 'email', 'phone', 'company', 'service', 'message', 'consent', 'website', 'startedAt']) {
       assert.match(doc, new RegExp(`name="${name}"`), name);
     }
-    assert.match(doc, /action="https:\/\/api\.exemplo\.test\/api\/v1\/contact"/);
-    assert.match(doc, /data-api-endpoint="https:\/\/api\.exemplo\.test\/api\/v1\/contact"/);
+    // Mesmo endereço do site: caminho relativo, nunca um subdomínio de API.
+    assert.match(doc, /action="\/api\/v1\/contact"/);
+    assert.match(doc, /data-api-endpoint="\/api\/v1\/contact"/);
+    assert.doesNotMatch(doc, /api\.zinidtech|api\.exemplo/);
     assert.match(doc, /<div class="hp" aria-hidden="true">/);
     assert.match(doc, /<script type="module" src="\/js\/contact-form\.js">/);
     // só serviços publicados + "geral"

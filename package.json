@@ -2,7 +2,7 @@
   "name": "zinidtech",
   "version": "0.1.0",
   "private": true,
-  "description": "Ecossistema digital ZinidTech: site institucional, ZinidTech Academy e API centralizada",
+  "description": "ZinidTech: site institucional, API institucional, marca oficial e documentação corporativa. A Academy fica no repositório zinidtech-academy.",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22.18.0",
@@ -16,14 +16,13 @@
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f",
-    "corporate:build": "npm run build -w @zinidtech/corporate-web",
-    "corporate:test": "npm test -w @zinidtech/corporate-web",
-    "academy:build": "npm run build -w @zinidtech/academy-web",
-    "academy:serve": "npm run serve -w @zinidtech/academy-web",
-    "academy:test": "npm test -w @zinidtech/academy-web",
     "docker:api": "docker compose --profile api up -d --build",
-    "backend:dev": "npm run dev -w @zinidtech/backend",
-    "backend:test": "npm test -w @zinidtech/backend",
-    "backend:typecheck": "npm run typecheck -w @zinidtech/backend"
+    "corporate:build": "npm run build -w @zinidtech/corporate-web",
+    "corporate:serve": "npm run serve -w @zinidtech/corporate-web",
+    "corporate:test": "npm test -w @zinidtech/corporate-web",
+    "api:dev": "npm run dev -w @zinidtech/corporate-api",
+    "api:test": "npm test -w @zinidtech/corporate-api",
+    "api:typecheck": "npm run typecheck -w @zinidtech/corporate-api",
+    "test": "npm test -w @zinidtech/corporate-web && npm test -w @zinidtech/corporate-api"
   }
 }

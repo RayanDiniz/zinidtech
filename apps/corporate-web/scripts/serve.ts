@@ -1,9 +1,12 @@
 /**
  * Servidor estático local para visualizar o resultado de `npm run build`.
  * Uso apenas em desenvolvimento: não é o servidor de produção.
- * Variáveis: PORT (padrão 4173) e SERVE_DIR (padrão dist).
+ * Variáveis: PORT (padrão 4173), SERVE_DIR (padrão dist) e API_DEV_URL (padrão http://127.0.0.1:3000).
+ *
+ * Como em produção, tudo o que começa com /api é repassado à API institucional (apps/corporate-api),
+ * então o formulário de contato funciona no mesmo endereço, sem CORS.
  */
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +15,7 @@ const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // SERVE_DIR (relativo ao app) permite visualizar outra pasta de saída; o padrão é dist.
 const root = resolve(appDir, process.env.SERVE_DIR ?? 'dist');
 const port = Number(process.env.PORT ?? 4173);
+const apiTarget = new URL(process.env.API_DEV_URL ?? 'http://127.0.0.1:3000');
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -39,7 +43,26 @@ async function resolveFile(urlPath: string): Promise<string | null> {
   }
 }
 
+function proxyToApi(req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): void {
+  const upstream = httpRequest(
+    { hostname: apiTarget.hostname, port: apiTarget.port, path: req.url, method: req.method, headers: { ...req.headers, host: apiTarget.host } },
+    (answer) => {
+      res.writeHead(answer.statusCode ?? 502, answer.headers);
+      answer.pipe(res);
+    },
+  );
+  upstream.on('error', () => {
+    res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ success: false, message: 'API institucional fora do ar em desenvolvimento.', data: null, meta: { code: 'BAD_GATEWAY' } }));
+  });
+  req.pipe(upstream);
+}
+
 const server = createServer(async (req, res) => {
+  if (req.url === '/api' || req.url?.startsWith('/api/')) {
+    proxyToApi(req, res);
+    return;
+  }
   try {
     let file = await resolveFile(req.url ?? '/');
     let status = 200;
@@ -57,5 +80,5 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(port, '127.0.0.1', () => {
-  console.log(`Servindo ${root} em http://127.0.0.1:${port}`);
+  console.log(`Servindo ${root} em http://127.0.0.1:${port} (/api -> ${apiTarget.origin})`);
 });

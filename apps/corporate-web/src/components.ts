@@ -15,7 +15,8 @@ export interface ContactFormOptions {
 export function contactForm(ctx: Ctx, opts: ContactFormOptions): Html {
   const { id } = opts;
   const services = ctx.content.services;
-  const endpoint = `${ctx.cfg.apiUrl}${CONTACT_ENDPOINT_PATH}`;
+  // Caminho relativo: a API é servida no mesmo endereço do site (zinidtech.com.br/api), sem CORS.
+  const endpoint = CONTACT_ENDPOINT_PATH;
   const field = (name: string) => `${id}-${name}`;
   const error = (name: string) =>
     html`<p class="field-error" id="${field(name)}-error" data-error-for="${name}" hidden></p>`;

@@ -14,7 +14,7 @@ try {
   console.log(`Site gerado em apps/corporate-web/dist (${files.length} arquivos)`);
   console.log(`  URL do site: ${cfg.siteUrl}`);
   console.log(`  Academy:     ${cfg.academyUrl}`);
-  console.log(`  API:         ${cfg.apiUrl}`);
+  console.log(`  API:         ${cfg.siteUrl}/api (mesmo endereço do site)`);
   console.log(`  Indexação:   ${cfg.allowIndexing ? 'permitida' : 'bloqueada (noindex e robots.txt)'}`);
   console.log(`  Serviços publicados: ${content.services.length}`);
 } catch (err) {

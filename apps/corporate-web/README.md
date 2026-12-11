@@ -4,7 +4,7 @@ Site institucional da ZinidTech (`zinidtech.com.br`). **Fase 3.**
 
 É um site **estático pré-renderizado**: um script em TypeScript gera páginas HTML prontas em `dist/`. Sem framework no navegador (só um pequeno JS no formulário de contato), o que dá carregamento rápido e SEO completo no HTML entregue. Não há dependências de execução.
 
-> Decisão da Fase 3: foi escolhido este formato em vez de React/Vite. A ZinidTech Academy (`apps/academy-web`) também foi feita sem framework na Fase 10 (ver `docs/ACADEMY-WEB.md`).
+> Decisão da Fase 3: foi escolhido este formato em vez de React/Vite (ver `docs/ARCHITECTURE.md`).
 
 ## Páginas
 
@@ -28,7 +28,7 @@ Requer Node.js 22.18 ou superior (executa TypeScript diretamente).
 cd apps/corporate-web
 npm install            # só instala as ferramentas de desenvolvimento (typescript, @types/node)
 npm run build          # gera dist/
-npm run serve          # pré-visualização em http://127.0.0.1:4173 (PORT e SERVE_DIR opcionais)
+npm run serve          # pré-visualização em http://127.0.0.1:4173, com /api repassado para a API local (PORT, SERVE_DIR e API_DEV_URL opcionais)
 npm test               # testes (node:test), 51 casos
 npm run typecheck      # tsc --noEmit
 ```
@@ -41,14 +41,13 @@ O build lê o `.env` da raiz do monorepositório, se existir.
 |---|---|---|
 | `CORPORATE_URL` | `https://zinidtech.com.br` | Endereço público do site (canonical, Open Graph, sitemap) |
 | `ACADEMY_URL` | `https://cursos.zinidtech.com.br` | Destino dos links para a Academy |
-| `API_URL` | `https://api.zinidtech.com.br` | API usada pelo formulário de contato |
 | `ALLOW_INDEXING` | `true` só se `CORPORATE_URL` for o domínio de produção | Quando falso, páginas saem com `noindex` e o `robots.txt` bloqueia tudo |
 
 Assim, ambientes de teste e homologação não aparecem em buscadores por engano.
 
 ## Conteúdo
 
-Vem de `content/*.json` (ver [`content/README.md`](content/README.md)), no formato das futuras tabelas `company_services` e `company_settings`. A API da Fase 4 já expõe os serviços publicados e o conteúdo público, mas o site **ainda lê estes JSON**; religá-lo à API depende de decidir entre ler no build ou no navegador.
+Vem de `content/*.json` (ver [`content/README.md`](content/README.md)), no formato das futuras tabelas `company_services` e `company_settings`. A API institucional (`apps/corporate-api`) já expõe os serviços publicados e o conteúdo público, mas o site **ainda lê estes JSON**; religá-lo à API depende de decidir entre ler no build ou no navegador.
 
 - Só serviços com `"status": "published"` geram página, aparecem em listas e no sitemap. Rascunhos nunca saem.
 - Seções sem conteúdo não aparecem. Páginas sem conteúdo próprio ficam `noindex` e fora do sitemap.
@@ -62,14 +61,14 @@ Títulos e descrições por página, URLs amigáveis com barra final, `canonical
 
 Campos: nome, e-mail, telefone (com DDD), empresa (opcional), serviço de interesse, mensagem e consentimento.
 
-- **Validação** em `public/js/validation.js`, módulo puro cujas regras a API (`apps/backend`) repete no servidor; um teste do backend compara os dois.
+- **Validação** em `public/js/validation.js`, módulo puro cujas regras a API (`apps/corporate-api`) repete no servidor; um teste da API compara os dois.
 - **Anti-spam:** campo-armadilha (honeypot) invisível e carimbo de tempo de abertura (`startedAt`) enviado à API. Um provedor de captcha ainda não foi escolhido (`ANTISPAM_*` no `.env.example`).
-- **Envio:** `POST {API_URL}/api/v1/contact` em JSON. O contrato está em [`docs/API.md`](../../docs/API.md). O envio de e-mails é responsabilidade do backend.
+- **Envio:** `POST /api/v1/contact` em JSON, no mesmo endereço do site (caminho relativo, sem CORS; ver `docs/decisions/0003-api-no-mesmo-endereco.md`). O contrato está em [`docs/API.md`](../../docs/API.md). O envio de e-mails é responsabilidade da API.
 - O formulário nunca mostra sucesso sem resposta positiva da API, nem exibe detalhes técnicos de erro ao visitante.
 
 ## Limitações atuais
 
-- **A API de contato foi escrita na Fase 4 (`apps/backend`), mas o site ainda não foi testado contra ela.** Sem a API no ar em `API_URL`, o envio mostra "Não foi possível enviar sua mensagem agora". Atenção: a API só aceita o serviço `geral` ou serviços publicados na tabela `company_services`; serviços que existem só nos JSON do site recebem erro 422 até serem cadastrados no banco.
+- **O formulário foi testado no Chrome chegando à API pelo próprio endereço do site** (repasse de `/api` do `npm run serve`, núcleo real da API, repositórios em memória), mas ainda não contra a API com Express e PostgreSQL reais. Sem a API no ar, o envio mostra "Não foi possível enviar sua mensagem agora". Atenção: a API só aceita o serviço `geral` ou serviços publicados na tabela `company_services`; serviços que existem só nos JSON do site recebem erro 422 até serem cadastrados no banco.
 - A página de Política de Privacidade está vazia; o formulário já exige consentimento e aponta para ela. O texto precisa ser fornecido.
 - Fontes em WOFF (o ambiente de desenvolvimento não tinha o compressor de WOFF2).
 - Telefones de fora do Brasil não são aceitos no formulário nesta versão.

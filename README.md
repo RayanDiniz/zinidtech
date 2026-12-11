@@ -1,43 +1,41 @@
 # ZinidTech
 
-Ecossistema digital da **ZinidTech**, empresa de tecnologia, e de sua unidade de educação, a **ZinidTech Academy**.
+Repositório institucional da **ZinidTech**: site da empresa, API institucional, marca oficial e documentação corporativa.
 
-> **Status:** Fases 1 (arquitetura), 2 (identidade visual e design tokens) e 3 (site institucional) concluídas. Fases 4 (backend e banco), 5 (autenticação e usuários), 6 (cursos, módulos, aulas e progresso), 7 (avaliações), 9 (certificados com PDF e QR Code), 10 (Academy do aluno) e 8 (pedidos, pagamentos e matrículas; adaptador Inter só PIX, ainda não validado no Inter) entregues em parte: banco de dados e núcleo da API testados; a camada Express, o Prisma Client, o SMTP, o Argon2 e o Docker da API ainda não foram executados (ver `docs/API.md`, `docs/AUTHENTICATION.md`, `docs/COURSES.md`, `docs/EXAMS.md`, `docs/PAYMENTS.md` e `docs/CERTIFICATES.md` e `docs/ACADEMY-WEB.md`). O painel administrativo (Fase 11) foi entregue em parte, dentro da Academy em `/admin` (ver `docs/ADMIN.md`).
+Os produtos da ZinidTech vivem em repositórios próprios. A **ZinidTech Academy** está em [`zinidtech-academy`](https://github.com/RayanDiniz/zinidtech-academy) desde 2026-12-10. O estado deste repositório antes da separação está guardado na branch `backup/pre-limpeza-academy`.
 
 ## Componentes
 
-| Componente | Caminho | Domínio planejado | Fase |
+| Componente | Caminho | Endereço | Estado |
 |---|---|---|---|
-| Site institucional (estático) | `apps/corporate-web` | zinidtech.com.br | 3 (pronto) |
-| API REST | `apps/backend` | api.zinidtech.com.br | 4 (base), 5 (autenticação), 6 (cursos) em diante |
-| Plataforma Academy | `apps/academy-web` | cursos.zinidtech.com.br | 10 |
-| Tipos compartilhados | `packages/shared-types` | n/a | 4 |
-| Configuração compartilhada | `packages/shared-config` | n/a | 4 |
-| Design tokens e (futuros) componentes de UI | `packages/ui` | n/a | 2 (tokens), 3 em diante (componentes) |
+| Site institucional (estático) | `apps/corporate-web` | `zinidtech.com.br` | Pronto; faltam os textos da empresa |
+| API institucional | `apps/corporate-api` | `zinidtech.com.br/api` | Núcleo e banco testados; Express, Prisma Client e SMTP ainda não executados |
+| Marca: logotipos e scripts | `assets/branding` | — | Origem oficial da marca |
+| Marca: design tokens | `packages/ui` | — | Origem oficial dos tokens |
 
-Os domínios são planejados; este repositório não assume que estejam registrados ou configurados (ver `docs/DEPLOYMENT.md`).
+**Regra de endereços:** cada plataforma serve a própria API no mesmo endereço, em `/api` (por exemplo, `zinidtech.com.br/api`). Não há subdomínio de API. Ver [`docs/decisions/0003-api-no-mesmo-endereco.md`](docs/decisions/0003-api-no-mesmo-endereco.md).
+
+Nenhum domínio é assumido como registrado ou configurado (ver `docs/DEPLOYMENT.md`).
 
 ## Documentação
 
 - [Arquitetura](docs/ARCHITECTURE.md)
-- [Banco de dados](docs/DATABASE.md)
-- [API](docs/API.md)
-- [Autenticação e proteção de dados](docs/AUTHENTICATION.md)
-- [Cursos, aulas e progresso](docs/COURSES.md)
-- [Avaliações](docs/EXAMS.md)
+- [API institucional](docs/API.md)
+- [Banco de dados institucional](docs/DATABASE.md)
 - [Instalação](docs/INSTALLATION.md)
-- [Pagamentos](docs/PAYMENTS.md)
-- [Certificados](docs/CERTIFICATES.md)
-- [Academy (aplicação do aluno)](docs/ACADEMY-WEB.md)
 - [Implantação](docs/DEPLOYMENT.md)
-- [Roadmap de desenvolvimento](docs/DEVELOPMENT-ROADMAP.md)
-- [Identidade visual](docs/BRAND-GUIDELINES.md)
+- [Roadmap](docs/DEVELOPMENT-ROADMAP.md)
+- [Identidade visual (manual da marca)](docs/BRAND-GUIDELINES.md)
+- [Decisões registradas (ADRs)](docs/decisions/)
 
-## Início rápido (infraestrutura local)
+## Início rápido
 
 ```bash
-cp .env.example .env      # ajuste as senhas locais
-docker compose up -d      # PostgreSQL e Mailpit
+cp .env.example .env          # ajuste as senhas locais
+docker compose up -d          # PostgreSQL e Mailpit
+npm run corporate:build       # gera o site em apps/corporate-web/dist
+npm run corporate:serve       # http://127.0.0.1:4173, com /api repassado para a API local
+npm test                      # testes do site e da API
 ```
 
 Detalhes em [docs/INSTALLATION.md](docs/INSTALLATION.md).

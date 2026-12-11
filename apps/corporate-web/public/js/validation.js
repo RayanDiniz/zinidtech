@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Validação do formulário de contato. Módulo puro (sem DOM), usado no navegador
- * e nos testes. A API (Fase 4) deve aplicar as mesmas regras: a validação do
+ * e nos testes. A API institucional (apps/corporate-api) aplica as mesmas regras: a validação do
  * navegador é só conveniência e nunca substitui a do servidor.
  */
 

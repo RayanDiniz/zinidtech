@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 /**
  * Conteúdo do site. Na Fase 3 vem de arquivos JSON em content/. O formato
- * espelha as tabelas company_services e company_settings; na Fase 4 a fonte
+ * espelha as tabelas company_services e company_settings; com a API institucional a fonte
  * passa a ser a API, sem alterar as páginas.
  */
 export class ContentError extends Error {

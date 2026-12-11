@@ -231,7 +231,7 @@ export function aboutPage(ctx: Ctx): Page {
   </div>
 </section>
 <section class="section">
-  <div class="container prose">
+  <div class="container"><div class="prose">
     ${about.history.length > 0 ? html`<h2>História</h2>${paragraphs(about.history)}` : ''}
     ${about.mission ? html`<h2>Missão</h2><p>${about.mission}</p>` : ''}
     ${about.vision ? html`<h2>Visão</h2><p>${about.vision}</p>` : ''}
@@ -242,7 +242,7 @@ export function aboutPage(ctx: Ctx): Page {
       ? html`<h2>Áreas de atuação</h2><ul>${about.areas.map((a) => html`<li><strong>${a.name}</strong>${a.text ? html`. ${a.text}` : ''}</li>`)}</ul>`
       : ''}
     ${hasContent ? '' : html`<p class="muted">Mais informações sobre a empresa serão publicadas em breve.</p>`}
-  </div>
+  </div></div>
 </section>`;
   return {
     file: 'sobre/index.html',
@@ -308,11 +308,11 @@ export function privacyPage(ctx: Ctx): Page {
   </div>
 </section>
 <section class="section">
-  <div class="container prose">
+  <div class="container"><div class="prose">
     ${ready
       ? privacy.sections.map((s) => html`<h2>${s.title}</h2>${paragraphs(s.paragraphs)}`)
       : html`<p>A Política de Privacidade está em elaboração.</p>`}
-  </div>
+  </div></div>
 </section>`;
   return {
     file: 'privacidade/index.html',

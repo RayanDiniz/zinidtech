@@ -11,7 +11,6 @@ export const repoRoot = resolve(appRoot, '..', '..');
 export const testConfig: SiteConfig = {
   siteUrl: 'https://exemplo.test',
   academyUrl: 'https://cursos.exemplo.test',
-  apiUrl: 'https://api.exemplo.test',
   allowIndexing: true,
 };
 

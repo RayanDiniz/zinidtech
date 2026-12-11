@@ -7,7 +7,7 @@ describe('configuração', () => {
     const c = configFromEnv({});
     assert.equal(c.siteUrl, 'https://zinidtech.com.br');
     assert.equal(c.academyUrl, 'https://cursos.zinidtech.com.br');
-    assert.equal(c.apiUrl, 'https://api.zinidtech.com.br');
+    assert.equal((c as unknown as Record<string, unknown>).apiUrl, undefined, 'a API fica em /api no próprio site');
     assert.equal(c.allowIndexing, true);
   });
 
@@ -24,11 +24,9 @@ describe('configuração', () => {
 
   it('normaliza para a origem, sem barra final nem caminho', () => {
     assert.equal(configFromEnv({ CORPORATE_URL: 'https://zinidtech.com.br/' }).siteUrl, 'https://zinidtech.com.br');
-    assert.equal(configFromEnv({ API_URL: 'https://api.zinidtech.com.br/api/v1' }).apiUrl, 'https://api.zinidtech.com.br');
   });
 
   it('rejeita URLs inválidas ou de outros protocolos', () => {
-    assert.throws(() => configFromEnv({ API_URL: 'api.zinidtech.com.br' }), /API_URL/);
     assert.throws(() => configFromEnv({ ACADEMY_URL: 'javascript:alert(1)' }), /ACADEMY_URL/);
   });
 });

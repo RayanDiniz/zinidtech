@@ -3,8 +3,6 @@ export interface SiteConfig {
   siteUrl: string;
   /** Origem da ZinidTech Academy. */
   academyUrl: string;
-  /** Origem da API (usada pelo formulário de contato). */
-  apiUrl: string;
   /** Se falso, as páginas saem com noindex e o robots.txt bloqueia tudo. */
   allowIndexing: boolean;
 }
@@ -26,7 +24,8 @@ function origin(name: string, value: string): string {
 
 /**
  * Lê a configuração do ambiente. Variáveis (as mesmas do .env.example):
- * CORPORATE_URL, ACADEMY_URL, API_URL, ALLOW_INDEXING.
+ * CORPORATE_URL, ACADEMY_URL, ALLOW_INDEXING.
+ * A API não é configurável aqui: ela fica sempre no mesmo endereço do site, em /api.
  * Sem variáveis, usa os domínios de produção planejados.
  * A indexação só é liberada por padrão quando o site é o domínio de produção,
  * para que ambientes de teste não apareçam em buscadores.
@@ -34,7 +33,6 @@ function origin(name: string, value: string): string {
 export function configFromEnv(env: Record<string, string | undefined> = process.env): SiteConfig {
   const siteUrl = origin('CORPORATE_URL', env.CORPORATE_URL || PRODUCTION_SITE_URL);
   const academyUrl = origin('ACADEMY_URL', env.ACADEMY_URL || 'https://cursos.zinidtech.com.br');
-  const apiUrl = origin('API_URL', env.API_URL || 'https://api.zinidtech.com.br');
 
   const flag = env.ALLOW_INDEXING?.trim().toLowerCase();
   if (flag !== undefined && flag !== '' && flag !== 'true' && flag !== 'false') {
@@ -42,5 +40,5 @@ export function configFromEnv(env: Record<string, string | undefined> = process.
   }
   const allowIndexing = flag ? flag === 'true' : siteUrl === PRODUCTION_SITE_URL;
 
-  return { siteUrl, academyUrl, apiUrl, allowIndexing };
+  return { siteUrl, academyUrl, allowIndexing };
 }

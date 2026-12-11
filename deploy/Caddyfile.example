@@ -1,0 +1,32 @@
+# Exemplo de Caddy para o site e a API institucionais. NÃO TESTADO.
+# O site é servido como arquivos estáticos; /api vai para a API sem tirar o prefixo
+# (as rotas da API já começam com /api/v1).
+
+www.zinidtech.com.br {
+	redir https://zinidtech.com.br{uri} permanent
+}
+
+zinidtech.com.br {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy corporate-api:3000
+	}
+
+	handle {
+		root * /srv/corporate-web
+		try_files {path} {path}/index.html
+		file_server
+		handle_errors {
+			@notfound expression {err.status_code} == 404
+			rewrite @notfound /404.html
+			file_server
+		}
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Content-Security-Policy "default-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		}
+	}
+}

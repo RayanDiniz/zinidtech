@@ -1,0 +1,137 @@
+import type { Config } from '../../src/config.ts';
+import { createCore, type ApiCore } from '../../src/http/core.ts';
+import type { ApiRequest, ApiResponse } from '../../src/http/types.ts';
+import { silentLogger, type Logger } from '../../src/logger.ts';
+import type { ContactRepository, HealthRepository, MailMessage, Mailer, NewContactMessage, PublicService, ServiceRepository, SettingsRepository } from '../../src/ports.ts';
+import { buildRoutes } from '../../src/routes.ts';
+
+export const SERVICES: PublicService[] = [
+  { slug: 'desenvolvimento-de-sistemas', name: 'Desenvolvimento de sistemas', summary: 'Resumo A', description: ['p1'], benefits: ['b1'], applications: ['a1'], order: 1 },
+  { slug: 'consultoria', name: 'Consultoria', summary: 'Resumo B', description: [], benefits: [], applications: [], order: 2 },
+];
+
+export class FakeServices implements ServiceRepository {
+  items = [...SERVICES];
+  async listPublished(p: { skip: number; take: number }) {
+    return { items: this.items.slice(p.skip, p.skip + p.take), total: this.items.length };
+  }
+  async findPublishedBySlug(slug: string) {
+    return this.items.find((s) => s.slug === slug) ?? null;
+  }
+  async publishedSlugs() {
+    return this.items.map((s) => s.slug);
+  }
+}
+
+export class FakeContacts implements ContactRepository {
+  saved: (NewContactMessage & { id: string; emailSentAt?: Date })[] = [];
+  failCreate = false;
+  async create(data: NewContactMessage) {
+    if (this.failCreate) throw Object.assign(new Error('falha com dado pessoal maria@exemplo.com.br'), { code: 'P1001' });
+    const id = `id-${this.saved.length + 1}`;
+    this.saved.push({ ...data, id });
+    return { id };
+  }
+  async markEmailSent(id: string, at: Date) {
+    const row = this.saved.find((s) => s.id === id);
+    if (row) row.emailSentAt = at;
+  }
+}
+
+export class FakeMailer implements Mailer {
+  sent: MailMessage[] = [];
+  fail = false;
+  async send(m: MailMessage) {
+    if (this.fail) throw new Error('smtp caiu para maria@exemplo.com.br');
+    this.sent.push(m);
+  }
+}
+
+export class FakeHealth implements HealthRepository {
+  fail = false;
+  hang = false;
+  async ping() {
+    if (this.fail) throw new Error('db');
+    if (this.hang) await new Promise(() => {});
+  }
+}
+
+export const settingsFake: SettingsRepository = { listPublic: async () => ({ tagline: 'Texto público' }) };
+
+export const baseConfig: Pick<Config, 'corporateOrigin' | 'extraOrigins' | 'rateLimit' | 'env'> = {
+  env: 'production',
+  corporateOrigin: 'https://zinidtech.com.br',
+  extraOrigins: ['http://localhost:5173'],
+  rateLimit: { windowMs: 60_000, globalMax: 100, contactMax: 3 },
+};
+
+export interface Harness {
+  core: ApiCore;
+  openapi: Record<string, unknown>;
+  contacts: FakeContacts;
+  mailer: FakeMailer;
+  services: FakeServices;
+  health: FakeHealth;
+  logs: { event: string; fields: Record<string, unknown> }[];
+  clock: { t: number };
+  call(method: string, path: string, opts?: Partial<ApiRequest>): Promise<ApiResponse>;
+  post(body: unknown, opts?: Partial<ApiRequest>): Promise<ApiResponse>;
+}
+
+export function harness(over: { config?: Partial<typeof baseConfig>; minFillMs?: number; mailer?: boolean; swagger?: boolean; healthTimeoutMs?: number } = {}): Harness {
+  const clock = { t: Date.UTC(2026, 0, 1, 12, 0, 0) };
+  const logs: Harness['logs'] = [];
+  const log: Logger = {
+    debug: () => {},
+    info: (event, fields) => logs.push({ event, fields: fields ?? {} }),
+    warn: (event, fields) => logs.push({ event, fields: fields ?? {} }),
+    error: (event, fields) => logs.push({ event, fields: fields ?? {} }),
+  };
+  const contacts = new FakeContacts();
+  const mailer = new FakeMailer();
+  const services = new FakeServices();
+  const health = new FakeHealth();
+  const config = { ...baseConfig, ...over.config };
+  const { routes, openapi } = buildRoutes({
+    contact: {
+      contacts,
+      services,
+      mailer: over.mailer === false ? null : mailer,
+      mail: { from: 'ZinidTech <nao-responda@zinidtech.com.br>', to: 'equipe@zinidtech.com.br' },
+      minFillMs: over.minFillMs ?? 2000,
+      now: () => new Date(clock.t),
+      log,
+    },
+    services,
+    settings: settingsFake,
+    health,
+    startedAt: clock.t - 5000,
+    now: () => clock.t,
+    swaggerEnabled: over.swagger ?? true,
+    version: '0.2.0',
+    serverUrl: '/',
+  });
+  const core = createCore({ config, routes, log, now: () => clock.t });
+  let n = 0;
+  const call = (method: string, path: string, opts: Partial<ApiRequest> = {}): Promise<ApiResponse> =>
+    core.handle({ method, path, query: {}, headers: {}, body: undefined, ip: '203.0.113.7', requestId: `req-${++n}`, ...opts });
+  return {
+    core, openapi, contacts, mailer, services, health, logs, clock, call,
+    post: (body, opts = {}) => call('POST', '/api/v1/contact', { headers: { 'content-type': 'application/json', origin: 'https://zinidtech.com.br' }, body, ...opts }),
+  };
+}
+
+export const validContact = (over: Record<string, unknown> = {}): Record<string, unknown> => ({
+  name: 'Maria Souza',
+  email: 'maria@exemplo.com.br',
+  phone: '(98) 91234-5678',
+  company: '',
+  service: 'geral',
+  message: 'Gostaria de um orçamento.',
+  consent: true,
+  website: '',
+  startedAt: Date.UTC(2026, 0, 1, 11, 59, 0),
+  ...over,
+});
+
+export { silentLogger };
