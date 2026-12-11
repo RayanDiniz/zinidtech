@@ -24,7 +24,7 @@ npm run corporate:serve     # http://127.0.0.1:4173
 npm run corporate:test
 ```
 
-O `corporate:serve` repassa tudo o que começa com `/api` para a API local (`API_DEV_URL`, padrão `http://127.0.0.1:3000`), igual ao que o proxy faz em produção. Sem a API rodando, o formulário mostra "Não foi possível enviar sua mensagem agora". Variáveis e detalhes em [`apps/corporate-web/README.md`](../apps/corporate-web/README.md).
+O `corporate:serve` repassa tudo o que começa com `/api` para a API local (`API_DEV_URL`, padrão `http://127.0.0.1:3000`), igual ao que o proxy faz em produção. Sem a API rodando, o formulário mostra "Não foi possível enviar sua mensagem agora". Variáveis e detalhes em [`apps/corporate-web/README.md`](../../apps/corporate-web/README.md).
 
 ## API institucional
 

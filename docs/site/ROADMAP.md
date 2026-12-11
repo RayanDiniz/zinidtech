@@ -12,6 +12,7 @@ O roteiro de fases da Academy (Fases 4 a 12) mudou para o repositório `zinidtec
 | 2026-12 | Site institucional (Fase 3) | Site estático pronto; faltam os textos da empresa |
 | 2026-12-10 | Separação da Academy | Academy em `zinidtech-academy`, com API e banco próprios |
 | 2026-12-11 | Limpeza e API institucional | Código da Academy removido; `apps/corporate-api` em `/api` com banco só institucional; branch principal `main` |
+| 2026-12-11 | Documentação corporativa | Estrutura `docs/empresa`, `marca`, `produtos`, `estrategia`, `engenharia`, com pendências marcadas |
 
 ## Próximas etapas
 
@@ -22,7 +23,6 @@ O roteiro de fases da Academy (Fases 4 a 12) mudou para o repositório `zinidtec
 | Painel institucional | Cadastrar serviços e configurações, ler mensagens de contato | Aprovação |
 | Site lendo a API | Serviços e conteúdo vindos de `/api/v1/site/*` | Decisão: no build ou no navegador |
 | Implantação | Proxy, HTTPS, banco institucional, monitoramento | Hospedagem escolhida |
-| Documentação corporativa | Estrutura `docs/empresa`, `docs/marca`, `docs/produtos`, `docs/estrategia`, `docs/engenharia` | Aprovação |
 
 ## Convenção de commits
 

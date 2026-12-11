@@ -18,7 +18,7 @@ Nasceu em 2026-12-11 a partir da parte institucional da antiga API compartilhada
 | POST | `/api/v1/contact` | Formulário de contato |
 | GET | `/api/v1/openapi.json`, `/api/docs` | Documentação (só fora de produção, por padrão) |
 
-Contrato completo em [`docs/API.md`](../../docs/API.md).
+Contrato completo em [`docs/site/API.md`](../../docs/site/API.md).
 
 ## O que foi e o que não foi executado
 

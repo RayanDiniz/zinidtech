@@ -7,7 +7,7 @@ A Academy tem API e banco próprios no repositório `zinidtech-academy`. As duas
 ## Princípios
 
 - REST, JSON, versionada por prefixo: `/api/v1`.
-- **Mesmo endereço do site:** o proxy na frente do site repassa `/api/*` para a API ([ADR 0003](decisions/0003-api-no-mesmo-endereco.md)). O site chama caminhos relativos (`/api/v1/contact`), então o navegador não usa CORS.
+- **Mesmo endereço do site:** o proxy na frente do site repassa `/api/*` para a API ([ADR 0003](../decisions/0003-api-no-mesmo-endereco.md)). O site chama caminhos relativos (`/api/v1/contact`), então o navegador não usa CORS.
 - Validação de entrada com Zod no servidor.
 - Documentação OpenAPI gerada da mesma tabela de rotas; rota sem documentação reprova nos testes.
 - Tratamento global de erros com o mesmo formato de resposta.

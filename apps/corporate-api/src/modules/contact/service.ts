@@ -18,7 +18,7 @@ export interface ContactDeps {
 export type ContactOutcome = 'saved' | 'ignored';
 
 /**
- * Fluxo do contrato `POST /api/v1/contact` (docs/API.md):
+ * Fluxo do contrato `POST /api/v1/contact` (docs/site/API.md):
  * armadilha preenchida → sucesso sem gravar; validação → 422; envio rápido demais → 429;
  * serviço desconhecido → 422; grava; tenta enviar o e-mail (falha de e-mail não perde a mensagem).
  */

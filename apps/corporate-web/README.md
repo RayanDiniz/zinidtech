@@ -4,7 +4,7 @@ Site institucional da ZinidTech (`zinidtech.com.br`). **Fase 3.**
 
 É um site **estático pré-renderizado**: um script em TypeScript gera páginas HTML prontas em `dist/`. Sem framework no navegador (só um pequeno JS no formulário de contato), o que dá carregamento rápido e SEO completo no HTML entregue. Não há dependências de execução.
 
-> Decisão da Fase 3: foi escolhido este formato em vez de React/Vite (ver `docs/ARCHITECTURE.md`).
+> Decisão da Fase 3: foi escolhido este formato em vez de React/Vite (ver `docs/site/ARCHITECTURE.md`).
 
 ## Páginas
 
@@ -63,7 +63,7 @@ Campos: nome, e-mail, telefone (com DDD), empresa (opcional), serviço de intere
 
 - **Validação** em `public/js/validation.js`, módulo puro cujas regras a API (`apps/corporate-api`) repete no servidor; um teste da API compara os dois.
 - **Anti-spam:** campo-armadilha (honeypot) invisível e carimbo de tempo de abertura (`startedAt`) enviado à API. Um provedor de captcha ainda não foi escolhido (`ANTISPAM_*` no `.env.example`).
-- **Envio:** `POST /api/v1/contact` em JSON, no mesmo endereço do site (caminho relativo, sem CORS; ver `docs/decisions/0003-api-no-mesmo-endereco.md`). O contrato está em [`docs/API.md`](../../docs/API.md). O envio de e-mails é responsabilidade da API.
+- **Envio:** `POST /api/v1/contact` em JSON, no mesmo endereço do site (caminho relativo, sem CORS; ver `docs/decisions/0003-api-no-mesmo-endereco.md`). O contrato está em [`docs/site/API.md`](../../docs/site/API.md). O envio de e-mails é responsabilidade da API.
 - O formulário nunca mostra sucesso sem resposta positiva da API, nem exibe detalhes técnicos de erro ao visitante.
 
 ## Limitações atuais

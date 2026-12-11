@@ -1,6 +1,6 @@
 import type { AppError } from './errors.ts';
 
-/** Formato único de resposta da API (docs/API.md). */
+/** Formato único de resposta da API (docs/site/API.md). */
 export interface Envelope<T = unknown> {
   success: boolean;
   message: string;

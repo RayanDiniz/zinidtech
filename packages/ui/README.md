@@ -10,4 +10,4 @@ Design system compartilhado da ZinidTech.
 - `tokens/tokens.css`: os mesmos valores como variáveis CSS (`--zt-*`).
 - `tailwind.preset.cjs`: preset do Tailwind CSS com os tokens.
 
-Regras de uso: [`docs/BRAND-GUIDELINES.md`](../../docs/BRAND-GUIDELINES.md).
+Regras de uso: [`docs/marca/manual-da-marca.md`](../../docs/marca/manual-da-marca.md).

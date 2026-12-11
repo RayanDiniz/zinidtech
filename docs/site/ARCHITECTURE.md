@@ -10,7 +10,7 @@ A ZinidTech é a marca principal. Cada produto tem marca derivada ("ZinidTech + 
 | ZinidTech Academy | `zinidtech-academy` | endereço da Academy | `/api` no endereço dela | da Academy | Em desenvolvimento, não implantada |
 | ZinidTech ISP | `zinidtech-isp` (a criar) | `isp.zinidtech.com.br` | `/api` no endereço dele | próprio | Planejado |
 
-Regras: [um repositório por produto](decisions/0001-um-repositorio-por-produto.md), [Academy separada](decisions/0002-separacao-da-academy.md), [API no mesmo endereço de cada plataforma](decisions/0003-api-no-mesmo-endereco.md), [branch principal `main`](decisions/0004-branch-principal-main.md).
+Regras: [um repositório por produto](../decisions/0001-um-repositorio-por-produto.md), [Academy separada](../decisions/0002-separacao-da-academy.md), [API no mesmo endereço de cada plataforma](../decisions/0003-api-no-mesmo-endereco.md), [branch principal `main`](../decisions/0004-branch-principal-main.md).
 
 Nenhum produto compartilha código em execução, banco, segredos ou dados de clientes com outro. Integração entre produtos (login único, assinaturas) só entra quando houver um caso real.
 

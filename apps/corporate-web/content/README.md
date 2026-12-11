@@ -1,6 +1,6 @@
 # Conteúdo do site institucional
 
-Hoje o conteúdo vem destes arquivos JSON. A API institucional (`apps/corporate-api`) já tem as tabelas `company_services` e `company_settings` no mesmo formato; religar o site a ela e criar um painel para editar o conteúdo são passos futuros (ver `docs/DEVELOPMENT-ROADMAP.md`).
+Hoje o conteúdo vem destes arquivos JSON. A API institucional (`apps/corporate-api`) já tem as tabelas `company_services` e `company_settings` no mesmo formato; religar o site a ela e criar um painel para editar o conteúdo são passos futuros (ver `docs/site/ROADMAP.md`).
 
 **Regra:** nada é exibido como disponível sem estar cadastrado e publicado. Seções sem conteúdo simplesmente não aparecem. Por isso os arquivos abaixo começam vazios, e os textos da empresa precisam ser fornecidos pela ZinidTech.
 

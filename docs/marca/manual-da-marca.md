@@ -1,13 +1,13 @@
 # Diretrizes de marca ZinidTech
 
-**Estado:** Fase 2 concluída. Logotipos, ícones, tokens e regras de uso abaixo estão implementados no repositório.
+**Situação:** aprovado. Logotipos, ícones, tokens e regras de uso abaixo estão implementados no repositório (Fase 2). Regra de produtos novos: [submarcas](submarcas.md); tokens e acréscimos sugeridos: [design system](design-system.md).
 
 ## 1. Arquitetura de marcas
 
 | Marca | Papel | Domínio |
 |---|---|---|
 | **ZinidTech** | Marca principal: empresa de tecnologia (sistemas, redes, infraestrutura, segurança, suporte, capacitação) | zinidtech.com.br |
-| **ZinidTech Academy** | Submarca educacional: capacitação profissional em tecnologia | cursos.zinidtech.com.br |
+| **ZinidTech Academy** | Submarca educacional: capacitação profissional em tecnologia | `cursos.` ou `academy.zinidtech.com.br` (a decidir) |
 
 A Academy compartilha símbolo, paleta e tipografia da marca principal e acrescenta o nome "Academy" com hierarquia própria e uma trilha de progresso. Slogan sugerido: **"Aprenda tecnologia. Desenvolva seu futuro."**
 

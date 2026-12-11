@@ -10,7 +10,7 @@
 | `zinidtech.com.br/api/*` | API institucional (`apps/corporate-api`), repassada pelo proxy |
 | `www.zinidtech.com.br` | Redireciona (301) para `zinidtech.com.br` |
 
-Não há subdomínio de API ([ADR 0003](decisions/0003-api-no-mesmo-endereco.md)). Cada produto segue a mesma regra no próprio endereço. Nenhum domínio é assumido como registrado ou configurado.
+Não há subdomínio de API ([ADR 0003](../decisions/0003-api-no-mesmo-endereco.md)). Cada produto segue a mesma regra no próprio endereço. Nenhum domínio é assumido como registrado ou configurado.
 
 ## DNS
 
@@ -23,7 +23,7 @@ Registros de e-mail (SPF, DKIM, DMARC) conforme o provedor de e-mail escolhido.
 
 ## Proxy
 
-Um proxy com HTTPS automático (Caddy ou Nginx) entrega o site e repassa `/api` para o container da API, sem tirar o prefixo `/api` do caminho. Exemplo, **não testado**, em [`deploy/Caddyfile.example`](../deploy/Caddyfile.example).
+Um proxy com HTTPS automático (Caddy ou Nginx) entrega o site e repassa `/api` para o container da API, sem tirar o prefixo `/api` do caminho. Exemplo, **não testado**, em [`deploy/Caddyfile.example`](../../deploy/Caddyfile.example).
 
 - Configure a API com `TRUST_PROXY=1`, para o limite por IP enxergar o visitante e não o proxy.
 - Sirva `404.html` com status 404 para caminhos inexistentes e `index.html` para diretórios.

@@ -15,18 +15,16 @@ Os produtos da ZinidTech vivem em repositórios próprios. A **ZinidTech Academy
 
 **Regra de endereços:** cada plataforma serve a própria API no mesmo endereço, em `/api` (por exemplo, `zinidtech.com.br/api`). Não há subdomínio de API. Ver [`docs/decisions/0003-api-no-mesmo-endereco.md`](docs/decisions/0003-api-no-mesmo-endereco.md).
 
-Nenhum domínio é assumido como registrado ou configurado (ver `docs/DEPLOYMENT.md`).
+Nenhum domínio é assumido como registrado ou configurado (ver `docs/site/DEPLOYMENT.md`).
 
 ## Documentação
 
-- [Arquitetura](docs/ARCHITECTURE.md)
-- [API institucional](docs/API.md)
-- [Banco de dados institucional](docs/DATABASE.md)
-- [Instalação](docs/INSTALLATION.md)
-- [Implantação](docs/DEPLOYMENT.md)
-- [Roadmap](docs/DEVELOPMENT-ROADMAP.md)
-- [Identidade visual (manual da marca)](docs/BRAND-GUIDELINES.md)
-- [Decisões registradas (ADRs)](docs/decisions/)
+Índice completo em [`docs/README.md`](docs/README.md): empresa, marca, produtos, estratégia, engenharia e decisões (ADRs).
+
+- [Manual da marca](docs/marca/manual-da-marca.md)
+- [Catálogo de produtos](docs/produtos/catalogo.md)
+- [Governança dos repositórios](docs/engenharia/governanca-repositorios.md)
+- [Arquitetura do site e da API](docs/site/ARCHITECTURE.md) · [API](docs/site/API.md) · [Instalação](docs/site/INSTALLATION.md) · [Implantação](docs/site/DEPLOYMENT.md)
 
 ## Início rápido
 
@@ -38,7 +36,7 @@ npm run corporate:serve       # http://127.0.0.1:4173, com /api repassado para a
 npm test                      # testes do site e da API
 ```
 
-Detalhes em [docs/INSTALLATION.md](docs/INSTALLATION.md).
+Detalhes em [docs/site/INSTALLATION.md](docs/site/INSTALLATION.md).
 
 ## Segurança
 
